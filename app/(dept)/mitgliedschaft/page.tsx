@@ -16,7 +16,8 @@ export const metadata = seitenMetadata({
 const MITGLIEDSCHAFT_NAV = [
  { label: 'Vorteile', href: '#vorteile' },
  { label: 'Beiträge', href: '#beitraege' },
- { label: 'Antrag', href: '#anmeldung' },
+ { label: 'Anmeldung', href: '#anmeldung' },
+ { label: 'Downloads', href: '#downloads' },
 ]
 
 const SCHRITTE = [

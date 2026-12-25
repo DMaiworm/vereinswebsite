@@ -17,7 +17,7 @@ export default async function ShopPage() {
 
   return (
     <>
-      <BaseNav logoUrl={logoUrl} departmentLabel="Fanshop" ctaLabel={null} />
+      <BaseNav logoUrl={logoUrl} departmentLabel="Fan-Shop" ctaLabel={null} />
       <main className="pt-20">
         <section className="relative min-h-[70vh] flex items-center overflow-hidden bg-[#052856]">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -66,7 +66,7 @@ export default async function AbteilungsSeite({ inhalt: a }: { inhalt: Abteilung
         departmentLabel={name}
         navItems={kurse.map(k => ({ label: k.kurz ?? k.name, href: `/${k.slug}` }))}
         groupCoursesIfOverflow
-        ctaLabel="Ausprobieren"
+        ctaLabel={a.slug === 'kinderturnen' ? 'Probetraining' : 'Jetzt Buchen'}
         ctaHref="#cta"
       />
 

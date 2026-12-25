@@ -15,7 +15,7 @@ export default async function AktuellesPage() {
 
   return (
     <>
-      <BaseNav logoUrl={logoUrl} ctaLabel="Mitglied werden" ctaHref="/mitgliedschaft" />
+      <BaseNav logoUrl={logoUrl} departmentLabel="Aktuelles" ctaLabel="Mitglied werden" ctaHref="/mitgliedschaft" />
       <main className="pt-32 pb-12 bg-surface">
         <div className="max-w-3xl mx-auto px-6">
           <h1 className="font-display font-extrabold uppercase text-[#052856] mb-10" style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}>Aktuelles</h1>

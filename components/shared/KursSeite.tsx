@@ -29,7 +29,7 @@ export default async function KursSeite({ slug }: { slug: string }) {
 
   return (
     <div className="bg-background font-body-md text-on-background">
-      <BaseNav logoUrl={logoUrl} clubName="Hünstetten" departmentLabel={kurz} ctaLabel="Ausprobieren" ctaHref="#kontakt" />
+      <BaseNav logoUrl={logoUrl} clubName="Hünstetten" departmentLabel={kurz} ctaLabel="Jetzt Anmelden" ctaHref="#kontakt" />
       <main className="pt-20">
         <KursHero
           imageSrc={bild(k.bilder.hero)}

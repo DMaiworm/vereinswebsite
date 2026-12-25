@@ -37,11 +37,11 @@ export default async function JFVPage() {
         departmentLabel="Jugendfußball"
         navItems={[
           { label: 'Altersklassen', href: '#altersklassen', active: true },
-          { label: 'Auf einen Blick', href: '#highlights' },
-          { label: 'Fragen',        href: '#faq' },
+          { label: 'Highlights',      href: '#highlights' },
+          { label: 'FAQ',            href: '#faq' },
         ]}
-        ctaLabel="Schnuppern"
-        ctaHref={`${JFV}/kontakt.html`}
+        ctaLabel="Probetraining"
+        ctaHref="#faq"
       />
 
       <main className="pt-20">
