@@ -1,5 +1,5 @@
 type KursInfoGridProps = {
-  kurszeit: string
+  kurszeit: string[]
   ort: string
   mitzubringen: string
   mitzubringenIcon?: string
@@ -16,21 +16,21 @@ export default function KursInfoGrid({ kurszeit, ort, mitzubringen, mitzubringen
         <div className="bg-white p-8 border border-surface-container-high rounded-xl shadow-sm flex items-start gap-4 transition-all hover:shadow-md">
           <span className="material-symbols-outlined text-primary-container text-3xl">schedule</span>
           <div>
-            <h3 className="font-headline-md text-primary-container text-lg">Kurszeit</h3>
-            <p className="text-on-surface-variant font-body-md">{kurszeit}</p>
+            <h3 className="font-headline-md text-primary-container text-lg">Wann</h3>
+            {kurszeit.map(z => <p key={z} className="text-on-surface-variant font-body-md">{z}</p>)}
           </div>
         </div>
         <div className="bg-white p-8 border border-surface-container-high rounded-xl shadow-sm flex items-start gap-4 transition-all hover:shadow-md">
           <span className="material-symbols-outlined text-primary-container text-3xl">location_on</span>
           <div>
-            <h3 className="font-headline-md text-primary-container text-lg">Ort</h3>
+            <h3 className="font-headline-md text-primary-container text-lg">Wo</h3>
             <p className="text-on-surface-variant font-body-md">{ort}</p>
           </div>
         </div>
         <div className="bg-white p-8 border border-surface-container-high rounded-xl shadow-sm flex items-start gap-4 transition-all hover:shadow-md">
           <span className="material-symbols-outlined text-primary-container text-3xl">{mitzubringenIcon}</span>
           <div>
-            <h3 className="font-headline-md text-primary-container text-lg">Mitzubringen</h3>
+            <h3 className="font-headline-md text-primary-container text-lg">Mitbringen</h3>
             <p className="text-on-surface-variant font-body-md">{mitzubringen}</p>
           </div>
         </div>

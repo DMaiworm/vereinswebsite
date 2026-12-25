@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { VEREIN } from '@/lib/verein'
 import { renderMarkdownInline } from '@/lib/markdown'
 
 interface ZahlenTraditionSectionProps {
@@ -6,7 +7,6 @@ interface ZahlenTraditionSectionProps {
   aboutText2?: string | null;
   statsMitglieder?: string | null;
   statsKurseProWoche?: string | null;
-  statsLizenziertTrainer?: string | null;
 }
 
 export default function ZahlenTraditionSection({
@@ -14,13 +14,12 @@ export default function ZahlenTraditionSection({
   aboutText2,
   statsMitglieder,
   statsKurseProWoche,
-  statsLizenziertTrainer,
 }: ZahlenTraditionSectionProps) {
   const stats = [
-    { value: '80+', label: 'Jahre Tradition' },
-    { value: statsMitglieder ?? '300+', label: 'Aktive Mitglieder' },
-    { value: statsKurseProWoche ?? '15+', label: 'Kurse pro Woche' },
-    { value: statsLizenziertTrainer ?? '6', label: 'Lizenzierte Trainer' },
+    { value: String(new Date().getFullYear() - VEREIN.gruendungsjahr), label: 'Jahre Vereinsgeschichte' },
+    ...(statsMitglieder ? [{ value: statsMitglieder, label: 'Mitglieder' }] : []),
+    ...(statsKurseProWoche ? [{ value: statsKurseProWoche, label: 'Termine pro Woche' }] : []),
+    { value: '7', label: 'Abteilungen' },
   ];
 
   return (
@@ -31,16 +30,16 @@ export default function ZahlenTraditionSection({
         <div>
           <h2 className="font-display font-extrabold uppercase mb-6 leading-none text-[#052856]" style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}>
             Seit{' '}
-            <span style={{ WebkitTextStroke: '2px #052856', color: 'transparent' }}>1944</span>
-            {' '}die Heimat des Sports
+            <span style={{ WebkitTextStroke: '2px #052856', color: 'transparent' }}>{VEREIN.gruendungsjahr}</span>
+            {' '}bewegt sich hier was
           </h2>
           <p
             className="text-sm text-[#1b1c1c] font-bold mb-6"
-            dangerouslySetInnerHTML={{ __html: renderMarkdownInline(aboutText ?? 'Die SG Hünstetten vereint Menschen, die Sport lieben – von der ersten Turnstunde der Kleinsten bis zum Fußballabend der Veteranen. Über 80 Jahre Tradition, Gemeinschaft und Leidenschaft in einer Gemeinde.') }}
+            dangerouslySetInnerHTML={{ __html: renderMarkdownInline(aboutText ?? 'Angefangen hat es mit Fußball. Heute turnen bei uns Krabbelkinder, schwitzen Tanzbegeisterte und schmettern Hobbyspieler, manchmal alle am selben Abend unter einem Dach.') }}
           />
           <p
             className="text-sm text-[#44474f] italic"
-            dangerouslySetInnerHTML={{ __html: renderMarkdownInline(aboutText2 ?? 'Ob Gesundheitssport, Badminton, Fußball oder Kinderturnen – bei uns findet jeder den richtigen Platz. Wir sind kein Verein. Wir sind eine Gemeinschaft.') }}
+            dangerouslySetInnerHTML={{ __html: renderMarkdownInline(aboutText2 ?? 'Möglich machen das Menschen aus dem Ort, die nach Feierabend die Halle aufschließen. Vielleicht gehörst du bald dazu.') }}
           />
         </div>
 
@@ -53,7 +52,7 @@ export default function ZahlenTraditionSection({
                 className="bg-[#f0eded] p-10 text-center shadow-sm rounded-lg"
               >
                 <p className="text-4xl font-display font-extrabold text-[#052856] mb-2">{value}</p>
-                <p className="text-[9px] uppercase font-bold tracking-widest text-[#747780]">{label}</p>
+                <p className="text-[11px] uppercase font-bold tracking-widest text-[#5b5e66]">{label}</p>
               </div>
             ))}
           </div>

@@ -14,11 +14,14 @@ const DEPT_SLUGS: Record<string, string> = {
   'Gesundheitssport':    'gesundheitssport',
   'Yoga':                'gesundheitssport',
   'Fitness':             'fitness',
+  'Kinderturnen':        'kinderturnen',
 };
 
 // Display name overrides
 const DEPT_LABELS: Record<string, string> = {
   'Yoga': 'Gesundheitssport',
+  'Leichtathetik': 'Leichtathletik',
+  'Fussball - Senioren': 'Fußball',
 };
 
 const FITNESS_CARD: Department = {
@@ -35,18 +38,22 @@ const JFV_CARD: Department = {
   description: null,
 };
 
-const OUTDOOR_CARD: Department = {
-  id: 'outdoor-static',
-  name: 'Outdoor',
-  icon: '🏕️',
+const KINDERTURNEN_CARD: Department = {
+  id: 'kinderturnen-static',
+  name: 'Kinderturnen',
+  icon: '🤸',
   description: null,
 };
 
-const GYMNASTIK_CARD: Department = {
-  id: 'gymnastik-static',
-  name: 'Gymnastik',
-  icon: '🤸',
-  description: null,
+/** Vereinsfoto je Seite, solange im KlubHaus kein Titelbild hinterlegt ist. */
+const FOTO: Record<string, string> = {
+  fussball: 'fussball-angriff',
+  badminton: 'badminton-baelle',
+  tischtennis: 'tischtennis-baelle',
+  leichtathletik: 'lauf-schuhe',
+  fitness: 'step',
+  gesundheitssport: 'pilates-dehnen',
+  kinderturnen: 'kinder-lauf',
 };
 
 // Fixed display order
@@ -56,8 +63,7 @@ const DEPT_ORDER = [
   'Tischtennis',
   'Leichtathetik', 'Leichtathletik',
   'Fitness', 'fitness-static',
-  'outdoor-static',
-  'gymnastik-static',
+  'kinderturnen-static',
   'Gesundheitssport', 'Yoga',
   'jfv-static',
 ];
@@ -70,7 +76,7 @@ export default function AbteilungenGrid({ departments }: AbteilungenGridProps) {
   if (departments.length === 0) return null;
 
   const hasFitness = departments.some((d) => d.name === 'Fitness');
-  const raw = [...(hasFitness ? departments : [...departments, FITNESS_CARD]), OUTDOOR_CARD, GYMNASTIK_CARD, JFV_CARD];
+  const raw = [...(hasFitness ? departments : [...departments, FITNESS_CARD]), KINDERTURNEN_CARD, JFV_CARD];
 
   const sorted = [...raw].sort((a, b) => {
     const ai = DEPT_ORDER.findIndex((k) => k === a.name || k === a.id);
@@ -105,7 +111,7 @@ export default function AbteilungenGrid({ departments }: AbteilungenGridProps) {
         {cards.map((dept) => {
           const slug = DEPT_SLUGS[dept.name];
           const label = DEPT_LABELS[dept.name] ?? dept.name;
-          const heroPfad = dept.heroImageUrl;
+          const heroPfad = dept.heroImageUrl ?? (slug && FOTO[slug] ? asset(`/bilder/${FOTO[slug]}.webp`) : null);
 
           const cardContent = (
             <div
@@ -122,8 +128,6 @@ export default function AbteilungenGrid({ departments }: AbteilungenGridProps) {
                 />
               ) : dept.id === 'jfv-static' ? (
                 <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #5388AF 0%, #3e6b8d 100%)' }} />
-              ) : dept.id === 'outdoor-static' || dept.id === 'gymnastik-static' ? (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#374151] to-[#1f2937]" />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#052856] to-[#0a3568]" />
               )}
@@ -146,8 +150,6 @@ export default function AbteilungenGrid({ departments }: AbteilungenGridProps) {
                   <span className="inline-flex items-center gap-2 text-[#fde000] font-bold text-xs uppercase tracking-widest hover:gap-3 transition-all mt-1">
                     Entdecken →
                   </span>
-                ) : (dept.id === 'outdoor-static' || dept.id === 'gymnastik-static') ? (
-                  <span className="text-white/50 font-bold text-xs uppercase tracking-widest mt-1">Seite folgt</span>
                 ) : null}
               </div>
             </div>

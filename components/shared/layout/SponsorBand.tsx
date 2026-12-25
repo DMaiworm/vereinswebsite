@@ -9,17 +9,9 @@ interface SponsorBandProps {
   variant?: 'dark' | 'grey'
 }
 
-const FALLBACK: Pick<Sponsor, 'id' | 'firmenname' | 'logoWebUrl' | 'websiteUrl'>[] = [
-  { id: '1', firmenname: 'BIOGRUND',   logoWebUrl: null, websiteUrl: null },
-  { id: '2', firmenname: 'ROSENBAUM',  logoWebUrl: null, websiteUrl: null },
-  { id: '3', firmenname: 'VOLKSBANK',  logoWebUrl: null, websiteUrl: null },
-  { id: '4', firmenname: 'SPARKASSE',  logoWebUrl: null, websiteUrl: null },
-  { id: '5', firmenname: 'SPORT-ECKE', logoWebUrl: null, websiteUrl: null },
-]
-
 export default function SponsorBand({ sponsors = [], variant = 'dark' }: SponsorBandProps) {
   const grey = variant === 'grey'
-  const items    = sponsors.length > 0 ? sponsors : FALLBACK
+  const items    = sponsors
   const doubled  = [...items, ...items]
   const trackRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)

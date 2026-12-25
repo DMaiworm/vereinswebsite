@@ -84,7 +84,7 @@ export default function Hero({ tagline, ctaLabel, ctaHref, heroBildUrl, sponsors
             </span>
           </h1>
           <p className="text-lg md:text-xl font-medium text-white/70 mt-8">
-            {tagline ?? '80 Jahre Tradition, Leidenschaft und Gemeinschaft im Herzen der Region.'}
+            {tagline ?? 'Dein Verein für Ballsport, Fitness und Gesundheit im Idsteiner Land.'}
           </p>
         </div>
 

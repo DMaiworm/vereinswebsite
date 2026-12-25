@@ -1,4 +1,5 @@
 type KonzeptSectionProps = {
+  title: string
   imageSrc: string
   imageAlt: string
   overlayQuote: string
@@ -6,7 +7,7 @@ type KonzeptSectionProps = {
   blockquote: string
 }
 
-export default function KonzeptSection({ imageSrc, imageAlt, overlayQuote, paragraphs, blockquote }: KonzeptSectionProps) {
+export default function KonzeptSection({ title, imageSrc, imageAlt, overlayQuote, paragraphs, blockquote }: KonzeptSectionProps) {
   return (
     <section className="py-12 max-w-[1200px] mx-auto px-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
@@ -15,17 +16,17 @@ export default function KonzeptSection({ imageSrc, imageAlt, overlayQuote, parag
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="rounded-2xl shadow-xl object-cover w-full h-[500px]" alt={imageAlt} src={imageSrc} />
           <div className="absolute bottom-6 right-6 bg-white/80 backdrop-blur-md p-6 rounded-xl border border-surface-container-high max-w-xs shadow-lg">
-            <p className="text-primary-container font-lexend italic font-semibold text-sm leading-relaxed">&quot;{overlayQuote}&quot;</p>
+            <p className="text-primary-container font-lexend italic font-semibold text-sm leading-relaxed">{overlayQuote}</p>
           </div>
         </div>
         <div className="order-1 lg:order-2">
           <h2 className="text-headline-lg font-headline-lg text-primary-container mb-8">
-            Das <span className="text-on-surface-variant/40 italic">Konzept</span>
+            {title}
           </h2>
           <div className="space-y-6 text-on-surface-variant text-body-lg leading-relaxed">
             {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
             <div className="bg-surface-container-low p-8 rounded-xl border-l-4 border-secondary-container italic font-medium text-primary-container text-body-md">
-              &quot;{blockquote}&quot;
+              {blockquote}
             </div>
           </div>
         </div>

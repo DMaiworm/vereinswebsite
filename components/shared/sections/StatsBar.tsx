@@ -16,7 +16,7 @@ export default function StatsBar({ items }: { items: StatsBarItem[] }) {
                 item.accent === 'primary' ? 'border-primary' : 'border-secondary'
               }`}
             >
-              <div className="font-headline font-black text-4xl text-primary mb-1">{item.value}</div>
+              <div className="font-headline font-black text-3xl sm:text-4xl whitespace-nowrap text-primary mb-1">{item.value}</div>
               <div className="text-sm font-bold text-on-surface-variant uppercase tracking-tighter">{item.label}</div>
             </div>
           ))}

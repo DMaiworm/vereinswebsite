@@ -1,4 +1,5 @@
 import { internalHref } from '@/lib/assetPath'
+import { VEREIN } from '@/lib/verein'
 
 interface SiteFooterProps {
   logoUrl?: string | null
@@ -17,9 +18,6 @@ export default function SiteFooter({ logoUrl, departmentLabel, variant = 'dark' 
   const body       = dark ? 'text-chalk/60'         : 'text-on-surface-variant'
   const link       = dark ? 'text-chalk/60 hover:text-chalk' : 'text-on-surface hover:text-navy'
   const meta       = dark ? 'text-chalk/40'         : 'text-on-surface-variant'
-  const icon       = dark ? 'text-chalk/40 hover:text-chalk' : 'text-on-surface-variant hover:text-navy'
-  const inputBg    = dark ? 'bg-white/5 border-white/10 text-chalk placeholder:text-chalk/20 focus:border-gold/50'
-                          : 'bg-white border-navy/15 text-navy placeholder:text-navy/30 focus:border-navy/40'
 
   return (
     <footer className={`${bg} pt-5 pb-6 overflow-hidden relative`}>
@@ -40,14 +38,14 @@ export default function SiteFooter({ logoUrl, departmentLabel, variant = 'dark' 
               </span>
             </div>
             <p className={`${body} max-w-sm leading-relaxed text-sm`}>
-              Seit über 80 Jahren die Heimat für Sportbegeisterte in der Region. Tradition trifft Dynamik.
+              Dein Verein für Ballsport, Fitness und Gesundheit im Idsteiner Land. Seit {VEREIN.gruendungsjahr}.
             </p>
           </div>
 
           {/* Links */}
           <div className="grid grid-cols-2 gap-8">
             <div>
-              <h4 className={`font-display font-black uppercase tracking-widest text-xs ${heading} mb-3`}>Verein</h4>
+              <h4 className={`font-display font-black uppercase tracking-widest text-xs ${heading} mb-3`}>Abteilungen</h4>
               <ul className={`space-y-4 ${body} text-sm font-semibold`}>
                 {[
                     'badminton', 'fitness', 'fussball',
@@ -62,7 +60,7 @@ export default function SiteFooter({ logoUrl, departmentLabel, variant = 'dark' 
               </ul>
             </div>
             <div>
-              <h4 className={`font-display font-black uppercase tracking-widest text-xs ${heading} mb-3`}>Rechtliches</h4>
+              <h4 className={`font-display font-black uppercase tracking-widest text-xs ${heading} mb-3`}>Verein</h4>
               <ul className={`space-y-4 ${body} text-sm font-semibold`}>
                 {[
                   'shop', 'fundgrube', 'impressum', 'geschichte',
@@ -77,32 +75,24 @@ export default function SiteFooter({ logoUrl, departmentLabel, variant = 'dark' 
             </div>
           </div>
 
-          {/* Newsletter */}
+          {/* Kontakt */}
           <div>
-            <h4 className={`font-display font-black uppercase tracking-widest text-xs ${heading} mb-3`}>Newsletter</h4>
-            <p className={`${body} text-sm mb-6`}>Erhalte die neuesten Infos direkt per Mail.</p>
-            <div className="flex gap-1.5 w-3/4">
-              <input
-                className={`${inputBg} border rounded-lg px-3 py-2 text-xs w-full focus:outline-none`}
-                placeholder="Deine E-Mail"
-                type="email"
-              />
-              <button className="bg-gold text-navy w-9 h-9 rounded-lg hover:scale-105 transition-transform shrink-0 flex items-center justify-center" type="button">
-                <span className="material-symbols-outlined text-xs">send</span>
-              </button>
-            </div>
+            <h4 className={`font-display font-black uppercase tracking-widest text-xs ${heading} mb-3`}>Kontakt</h4>
+            <address className={`${body} text-sm not-italic leading-relaxed`}>
+              {VEREIN.name}<br />{VEREIN.strasse}<br />{VEREIN.ort}
+            </address>
+            <a className={`${link} transition-colors text-sm font-semibold inline-block mt-4 break-all`} href={`mailto:${VEREIN.email}`}>{VEREIN.email}</a>
           </div>
 
         </div>
 
         <div className={`pt-8 border-t ${divider} flex flex-col md:flex-row justify-between items-center gap-6`}>
           <p className={`${meta} text-[10px] font-bold uppercase tracking-[0.2em]`}>
-            © 2025 SG Hünstetten{departmentLabel ? ` – ${departmentLabel}` : ''} · 80 Jahre Tradition &amp; Leidenschaft
+            © {new Date().getFullYear()} SG Hünstetten{departmentLabel ? ` – ${departmentLabel}` : ''}
           </p>
-          <div className="flex gap-6">
-            <a className={`${icon} transition-colors`} href="#">
-              <span className="material-symbols-outlined text-lg">public</span>
-            </a>
+          <div className={`flex gap-6 text-xs font-semibold ${body}`}>
+            <a className={`${link} transition-colors`} href={internalHref('/impressum')}>Impressum</a>
+            <a className={`${link} transition-colors`} href={internalHref('/impressum#datenschutz')}>Datenschutz</a>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import Knopf, { type Cta } from '@/components/shared/Knopf'
 import { renderMarkdownInline } from '@/lib/markdown'
 
 type KursHeroProps = {
@@ -6,8 +7,8 @@ type KursHeroProps = {
   badge: string
   title: string
   subtitle: string
-  primaryCta: { label: string }
-  secondaryCta: { label: string }
+  primaryCta: Cta
+  secondaryCta: Cta
 }
 
 export default function KursHero({ imageSrc, imageAlt, badge, title, subtitle, primaryCta, secondaryCta }: KursHeroProps) {
@@ -24,8 +25,8 @@ export default function KursHero({ imageSrc, imageAlt, badge, title, subtitle, p
           <h1 className="text-display-lg font-display-lg mb-4 text-white">{title}</h1>
           <p className="text-body-lg mb-8 opacity-90" dangerouslySetInnerHTML={{ __html: renderMarkdownInline(subtitle) }} />
           <div className="flex flex-wrap gap-4">
-            <button className="bg-secondary-container text-on-secondary-fixed font-label-lg px-8 py-4 rounded-lg hover:brightness-110 transition-all">{primaryCta.label}</button>
-            <button className="border border-white/40 backdrop-blur-sm text-white font-label-lg px-8 py-4 rounded-lg hover:bg-white/10 transition-all">{secondaryCta.label}</button>
+            <Knopf cta={primaryCta} className="bg-secondary-container text-on-secondary-fixed font-label-lg px-8 py-4 rounded-lg hover:brightness-110 transition-all" />
+            <Knopf cta={secondaryCta} className="border border-white/40 backdrop-blur-sm text-white font-label-lg px-8 py-4 rounded-lg hover:bg-white/10 transition-all" />
           </div>
         </div>
       </div>
