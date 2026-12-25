@@ -1,12 +1,15 @@
 import BaseNav from '@/components/shared/layout/BaseNav'
 import SiteFooter from '@/components/shared/layout/SiteFooter'
 import SponsorBand from '@/components/shared/layout/SponsorBand'
-import { fetchClubConfig, fetchSponsors } from '@/lib/api'
-import { CHRONIK, FESTSCHRIFT } from '@/lib/chronik'
+import { fetchClubConfig, fetchGeschichte, fetchSponsors } from '@/lib/api'
+import { bildMass } from '@/lib/bildmass'
 import Knopf from '@/components/shared/Knopf'
 import { mailHref } from '@/lib/kontakt'
 import { bild, seitenMetadata } from '@/lib/seite'
 import { VEREIN } from '@/lib/verein'
+
+const FESTSCHRIFT =
+  'https://www.landessportbund-hessen.de/fileadmin/media/Schule_Bildung_Personalentwicklung/Sport_und_Geschichte/2024/Festschriften/SG_Huenstetten_Mehrsparten_77_Jahre.pdf'
 
 export const metadata = seitenMetadata({
   titel: 'Geschichte', text: 'Angefangen hat es 1947 mit einem Ball. Heute sind wir ein Verein für den ganzen Ort.', bild: 'sportheim', pfad: '/geschichte/',
@@ -20,11 +23,11 @@ const GESCHICHTE_NAV = [
 ]
 
 type MilestoneProps = {
- year: string
+ year: number
  title: string
- desc: string
- imageUrl?: string
- imageText?: string
+ desc: string | null
+ imageUrl: string | null
+ imageText: string | null
  imageSize?: [number, number]
  dotClass: string
  align: 'left' | 'right'
@@ -35,7 +38,7 @@ function MilestoneItem({ year, title, desc, imageUrl, imageText, imageSize, dotC
  <div className={`bg-white p-6 rounded-2xl shadow-md inline-block ${align === 'left' ? 'border-r-4 border-primary' : 'border-l-4 border-secondary-container'}`}>
  <span className="text-3xl font-headline font-black text-primary block mb-1">{year}</span>
  <h4 className="font-headline font-bold text-lg uppercase mb-2">{title}</h4>
- <p className="text-sm text-on-surface-variant max-w-sm">{desc}</p>
+ {desc && <p className="text-sm text-on-surface-variant max-w-sm">{desc}</p>}
  </div>
  )
 
@@ -77,7 +80,9 @@ const ERA_STYLES = [
 ]
 
 export default async function GeschichtePage() {
- const [config, sponsors] = await Promise.all([fetchClubConfig(), fetchSponsors()])
+ const [config, sponsors, { aeren }] = await Promise.all([fetchClubConfig(), fetchSponsors(), fetchGeschichte()])
+ const fotos = aeren.flatMap(a => a.meilensteine.flatMap(m => m.fotoUrl ?? []))
+ const masse = new Map(await Promise.all(fotos.map(async url => [url, await bildMass(url)] as const)))
  const logoUrl = config.logoWebUrl ?? config.logoUrl
 
  return (
@@ -124,27 +129,27 @@ export default async function GeschichtePage() {
  <section id="chronik" className="py-12 bg-surface relative timeline-line">
  <div className="container mx-auto px-6 relative">
 
- {CHRONIK.map((aera, aeraIdx) => {
+ {aeren.map((aera, aeraIdx) => {
  const style = ERA_STYLES[aeraIdx % 2]
  const isFirstAera = aeraIdx === 0
  return (
- <div key={aera.titel} id={isFirstAera ? 'gruendung' : undefined} className={`mb-20 ${aeraIdx > 0 ? 'pt-12' : ''}`}>
+ <div key={aera.id} id={isFirstAera ? 'gruendung' : undefined} className={`mb-20 ${aeraIdx > 0 ? 'pt-12' : ''}`}>
  <div className="flex justify-center mb-16">
  <h2 className={`text-3xl md:text-4xl font-headline font-black ${style.headerText} uppercase tracking-tight text-center ${style.headerBg} px-8 py-3`}>
  {aera.titel}
- <span className="block text-lg md:text-xl normal-case tracking-normal font-bold mt-1">{aera.zeitraum}</span>
+ {aera.zeitraum && <span className="block text-lg md:text-xl normal-case tracking-normal font-bold mt-1">{aera.zeitraum}</span>}
  </h2>
  </div>
  <div className="space-y-16">
  {aera.meilensteine.map((ms, msIdx) => (
  <MilestoneItem
- key={ms.titel}
+ key={ms.id}
  year={ms.jahr}
  title={ms.titel}
- desc={ms.text}
- imageUrl={ms.foto && bild(ms.foto)}
+ desc={ms.beschreibung}
+ imageUrl={ms.fotoUrl}
  imageText={ms.fotoText}
- imageSize={ms.masse}
+ imageSize={ms.fotoUrl ? masse.get(ms.fotoUrl) : undefined}
  dotClass={style.dotClass}
  align={msIdx % 2 === 0 ? 'left' : 'right'}
  />

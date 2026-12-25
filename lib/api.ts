@@ -262,6 +262,7 @@ export interface GeschichteMeilenstein {
   titel: string;
   beschreibung: string | null;
   fotoUrl: string | null;
+  fotoText: string | null;
   sortOrder?: number;
 }
 
@@ -339,7 +340,8 @@ export async function fetchVorstand(): Promise<VorstandResponse> {
 /** Vereinsgeschichte (`?club=<slug>`). */
 export async function fetchGeschichte(): Promise<GeschichteResponse> {
   const geschichte = await getObject<GeschichteResponse>('public-geschichte', { club: CLUB_SLUG });
-  return geschichte ?? { aeren: [], sonstige: [] };
+  if (!geschichte?.aeren.length) throw new Error('public-geschichte: keine Chronik gepflegt');
+  return geschichte;
 }
 
 /**
