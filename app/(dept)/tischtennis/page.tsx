@@ -11,7 +11,7 @@ import { mailHref, probetrainingHref } from '@/lib/kontakt'
 import { bild, seitenMetadata } from '@/lib/seite'
 import { slotsVon, zeitText } from '@/lib/termine'
 
-const ABTEILUNG = 'd0ad41ec-29ec-4adb-ad07-d680f24d71d5'
+const ABTEILUNG = 'tischtennis'
 
 const TT_NAV = [
   { label: 'Ansprechpartner', href: '#trainer' },
@@ -26,7 +26,7 @@ export const metadata = seitenMetadata({
 
 export default async function TischtennisPage() {
   const [config, abteilung, sponsors, news] = await Promise.all([
-    fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', departmentId: ABTEILUNG }),
+    fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', department: ABTEILUNG }),
   ])
   const logoSrc = config.logoWebUrl ?? config.logoUrl
   const slots = abteilung.mannschaften.flatMap(m => slotsVon(m))

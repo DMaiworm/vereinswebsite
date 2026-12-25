@@ -13,9 +13,9 @@ import { mitPortrait, person } from '@/lib/personen'
 import { bild, seitenMetadata } from '@/lib/seite'
 import { slotsVon, zeitText } from '@/lib/termine'
 
-const ABTEILUNG = 'eb85b252-65c1-4824-a25b-1b285edaac03'
-const ERWACHSENE = 'd5ba7e63-9741-4e0b-91d6-e42e892d8064'
-const JUGEND = '242270a8-7893-4d29-9554-50c56477a0c0'
+const ABTEILUNG = 'badminton'
+const ERWACHSENE = 'badminton-erwachsene'
+const JUGEND = 'badminton-jugend'
 
 /** Gelten, solange im KlubHaus keine Trainingszeiten stehen. */
 const ZEIT_ERWACHSENE = ['Montags, 20:00 bis 21:30 Uhr']
@@ -32,10 +32,10 @@ export const metadata = seitenMetadata({
 
 export default async function BadmintonPage() {
   const [config, abteilung, sponsors, news] = await Promise.all([
-    fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', departmentId: ABTEILUNG }),
+    fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', department: ABTEILUNG }),
   ])
-  const erwachsene = abteilung.mannschaften.find(m => m.id === ERWACHSENE)
-  const jugend = abteilung.mannschaften.find(m => m.id === JUGEND)
+  const erwachsene = abteilung.mannschaften.find(m => m.slug === ERWACHSENE)
+  const jugend = abteilung.mannschaften.find(m => m.slug === JUGEND)
   const zeiten = (m: typeof erwachsene, ersatz: string[]) => {
     const slots = slotsVon(m)
     return slots.length ? slots.map(t => zeitText(t.wochentag, t.startTime, t.endTime)) : ersatz

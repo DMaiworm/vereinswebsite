@@ -1,5 +1,5 @@
 import Knopf from '@/components/shared/Knopf'
-import { portrait } from '@/lib/kurse'
+import { portrait } from '@/lib/portraits'
 import { mailHref } from '@/lib/kontakt'
 import { bild } from '@/lib/seite'
 

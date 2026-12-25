@@ -49,6 +49,12 @@ for (const datei of dateien) {
     if (anker && !readFileSync(seite, 'utf8').includes(`id="${anker}"`)) funde.push(`${datei}: Anker fehlt ${ziel}`)
   }
 }
+// S-1391/AC-7: Verein, Abteilungen und Kurse kommen über den Slug. Datenbank-Kennungen gehören nicht in den Quelltext.
+for (const ordner of ['app', 'components', 'lib']) {
+  for (const datei of alle(ordner)) {
+    if (/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(readFileSync(datei, 'utf8'))) funde.push(`${datei}: Datenbank-Kennung im Quelltext`)
+  }
+}
 if (seiten === 0) funde.push(`Keine Seiten in ${WURZEL}`)
 if (funde.length > 0) { console.error([...new Set(funde)].join('\n')); process.exit(1) }
 console.log(`Export geprüft: ${seiten} Seiten, keine Platzhalter, keine toten Links.`)

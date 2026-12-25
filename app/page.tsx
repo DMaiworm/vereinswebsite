@@ -1,5 +1,5 @@
-import { fetchClubConfig, fetchSponsors, fetchPublicNews } from '@/lib/api';
-import type { NewsEintrag } from '@/lib/api';
+import { fetchAbteilung, fetchClubConfig, fetchSponsors, fetchPublicNews } from '@/lib/api';
+import type { AbteilungProfile, NewsEintrag } from '@/lib/api';
 import { asset, internalHref } from '@/lib/assetPath';
 import BaseNav from '@/components/shared/layout/BaseNav';
 import Hero from '@/components/Hero';
@@ -12,7 +12,7 @@ import KursDerWocheSection from '@/components/home/KursDerWocheSection';
 import ZahlenTraditionSection from '@/components/home/ZahlenTraditionSection';
 import ShopHinweis from '@/components/shared/sections/ShopHinweis';
 import { fetchTeam } from '@/lib/api';
-import { MANNSCHAFT_ID, naechsteSpiele } from '@/lib/spiele';
+import { MANNSCHAFT, naechsteSpiele } from '@/lib/spiele';
 import { bild } from '@/lib/seite';
 
 const HOME_NAV = [
@@ -22,11 +22,15 @@ const HOME_NAV = [
   { label: 'Shop',        href: './shop' },
 ];
 
+const angebot = (a: AbteilungProfile) =>
+  a.mannschaften.filter(m => m.slug).map(m => ({ name: m.name, motto: m.badge ?? '', beschreibung: m.kurztext ?? '', href: `/${m.slug}` }));
+
 export default async function HomePage() {
   const config   = await fetchClubConfig();
   const sponsors = await fetchSponsors();
   const vereinsNews: NewsEintrag[] = (await fetchPublicNews({ scope: 'verein' })).data;
-  const [erste, zweite] = await Promise.all([fetchTeam(MANNSCHAFT_ID.erste), fetchTeam(MANNSCHAFT_ID.zweite)]);
+  const [erste, zweite] = await Promise.all([fetchTeam(MANNSCHAFT.erste), fetchTeam(MANNSCHAFT.zweite)]);
+  const [kinder, fitness, gesundheit] = await Promise.all(['kinderturnen', 'fitness', 'gesundheitssport'].map(fetchAbteilung));
   const termine = [...naechsteSpiele(erste, 'SG Hünstetten', 3), ...naechsteSpiele(zweite, 'SG Hünstetten II', 3)]
     .sort((a, b) => a.iso.localeCompare(b.iso)).slice(0, 2);
   const logoUrl = config.logoWebUrl ?? config.logoUrl;
@@ -62,7 +66,7 @@ export default async function HomePage() {
         </div>
 
         {/* 3 – Kursangebot mit Tabs */}
-        <KursangebotSection />
+        <KursangebotSection kurse={{ kinderturnen: angebot(kinder), fitness: angebot(fitness), gesundheitssport: angebot(gesundheit) }} />
 
         {/* 4 – Unsere Abteilungen */}
         <AbteilungenGrid departments={config.departments} />

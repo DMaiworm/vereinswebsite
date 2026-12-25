@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { kurseVon, type KursAbteilung } from '@/lib/kurse';
 
-interface Kurs {
+export interface AngebotKurs {
   name: string;
   motto: string;
   beschreibung: string;
@@ -14,14 +13,13 @@ interface Kurs {
 interface Kategorie {
   key: string;
   label: string;
-  kurse: Kurs[];
+  kurse: AngebotKurs[];
 }
 
-const ausKursen = (abteilung: KursAbteilung): Kurs[] =>
-  kurseVon(abteilung).map(k => ({ name: k.name, motto: k.badge, beschreibung: k.teaser, href: `/${k.slug}` }));
+type AusKlubhaus = Record<'kinderturnen' | 'fitness' | 'gesundheitssport', AngebotKurs[]>;
 
-const KATEGORIEN: Kategorie[] = [
-  { key: 'kinder', label: 'Kinder', kurse: ausKursen('kinderturnen') },
+const kategorien = (kurse: AusKlubhaus): Kategorie[] => [
+  { key: 'kinder', label: 'Kinder', kurse: kurse.kinderturnen },
   {
     key: 'jugend',
     label: 'Jugend',
@@ -31,8 +29,8 @@ const KATEGORIEN: Kategorie[] = [
       { name: 'Kinder- und Jugendleichtathletik', motto: '6 bis 16 Jahre', beschreibung: 'Laufen, springen, werfen. Mit den „Wirbelwinden“ geht es spielerisch los, später auch zu Wettkämpfen.', href: '/leichtathletik' },
     ],
   },
-  { key: 'fitness', label: 'Fitness', kurse: ausKursen('fitness') },
-  { key: 'gesundheit', label: 'Gesundheit', kurse: ausKursen('gesundheitssport') },
+  { key: 'fitness', label: 'Fitness', kurse: kurse.fitness },
+  { key: 'gesundheit', label: 'Gesundheit', kurse: kurse.gesundheitssport },
   {
     key: 'ballsport',
     label: 'Ballsport',
@@ -44,7 +42,8 @@ const KATEGORIEN: Kategorie[] = [
   },
 ];
 
-export default function KursangebotSection() {
+export default function KursangebotSection({ kurse }: { kurse: AusKlubhaus }) {
+  const KATEGORIEN = kategorien(kurse);
   const [activeKey, setActiveKey] = useState('kinder');
 
   const active = KATEGORIEN.find((k) => k.key === activeKey) ?? KATEGORIEN[0];

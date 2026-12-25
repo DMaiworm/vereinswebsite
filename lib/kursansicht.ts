@@ -1,6 +1,6 @@
 import { fetchTeam, type TeamProfile } from './api'
-import { kurs, portrait } from './kurse'
-import { leitungDer, mannschaftenFuer, termineDer } from './kursdaten'
+import { LEITUNG_OHNE_KONTO } from './leitungOhneKonto'
+import { portrait } from './portraits'
 import { bild } from './seite'
 import { ortOder, slotsVon, zeitText } from './termine'
 
@@ -24,13 +24,10 @@ export interface Kursansicht {
 }
 interface Foto { src: string; alt: string }
 
-/** Kurse, die schon vollständig aus dem KlubHaus kommen. Die Liste entfällt mit lib/kurse.ts (S-1392). */
-const UMGEZOGEN = ['ladyfit']
-
 const absaetze = (text: string | null | undefined) => (text ?? '').split(/\n\s*\n/).map(a => a.trim()).filter(Boolean)
 const foto = (src: string | null | undefined, alt: string | null | undefined): Foto | null => (src ? { src, alt: alt ?? '' } : null)
 
-/** Übergang: Porträts, die noch nicht im KlubHaus liegen. Entfällt mit lib/kurse.ts (S-1392). */
+/** Übergang: Porträts, die noch nicht im KlubHaus liegen. Entfällt mit lib/portraits.ts. */
 const altesPortrait = (name: string) => { const p = portrait(name); return p ? bild(p) : null }
 
 function termineAus(t: TeamProfile): Kursansicht['termine'] {
@@ -40,11 +37,22 @@ function termineAus(t: TeamProfile): Kursansicht['termine'] {
     g.zeiten.push(zeitText(s.wochentag, s.startTime, s.endTime))
     gruppen.set(s.gruppe ?? '', g)
   }
-  const liste = gruppen.size > 0 ? [...gruppen.values()] : [{ zeiten: ['Termin auf Anfrage'], ort: t.kursort ?? '' }]
+  const liste = gruppen.size > 0 ? [...gruppen.values()] : [{ zeiten: ['Termin auf Anfrage'], ort: ortOder(t.kursort, '') }]
   return liste.map(g => ({ ...g, zeiten: [...g.zeiten, ...(t.zeitraum ? [t.zeitraum] : [])] }))
 }
 
-function ausKlubhaus(t: TeamProfile): Kursansicht {
+type Kursleitung = Kursansicht['leitung'][number]
+
+export function leitungVon(t: { slug?: string | null; trainer: TeamProfile['trainer'] }): Kursleitung[] {
+  if (t.trainer.length === 0) return (LEITUNG_OHNE_KONTO[t.slug ?? ''] ?? []).map(l => ({ ...l, rolle: 'Kursleitung', foto: altesPortrait(l.name) }))
+  return t.trainer.map(p => {
+    const name = `${p.vorname} ${p.nachname}`
+    return { name, rolle: p.rolle ?? 'Kursleitung', text: p.bio ?? '', themen: p.themen ?? [], foto: p.fotoUrl ?? altesPortrait(name) }
+  })
+}
+
+export async function kursansicht(slug: string): Promise<Kursansicht> {
+  const t = await fetchTeam(slug)
   const text = absaetze(t.description)
   const ablauf = absaetze(t.ablauf.text)
   return {
@@ -60,29 +68,8 @@ function ausKlubhaus(t: TeamProfile): Kursansicht {
     fuerWen: text.length > 0 ? { titel: t.beschreibungTitel ?? t.name, absaetze: text, punkte: t.punkte } : null,
     schwerpunkte: { titel: t.schwerpunkteTitel ?? 'Das erwartet dich', liste: t.schwerpunkte.map(s => ({ icon: s.icon ?? 'favorite', title: s.titel, description: s.text ?? '' })) },
     ablauf: ablauf.length > 0 ? { spruch: t.ablauf.zitat, absaetze: ablauf, tipp: t.ablauf.tipp } : null,
-    leitung: t.trainer.map(p => ({ name: `${p.vorname} ${p.nachname}`, rolle: p.rolle ?? 'Kursleitung', text: p.bio ?? '', themen: p.themen ?? [], foto: p.fotoUrl ?? altesPortrait(`${p.vorname} ${p.nachname}`) })),
+    leitung: leitungVon(t),
     schluss: t.schluss.titel ? { titel: t.schluss.titel, text: t.schluss.text ?? '' } : null,
     bilder: { hero: foto(t.photoUrl, t.photoAlt), mitte: foto(t.galerie?.[0]?.fotoUrl, t.galerie?.[0]?.fotoAlt), ablauf: foto(t.galerie?.[1]?.fotoUrl, t.galerie?.[1]?.fotoAlt) },
-  }
-}
-
-export async function kursansicht(slug: string): Promise<Kursansicht> {
-  if (UMGEZOGEN.includes(slug)) return ausKlubhaus(await fetchTeam(slug))
-  const k = kurs(slug)
-  const mannschaften = await mannschaftenFuer(k)
-  return {
-    name: k.name, kurz: k.kurz ?? k.name, badge: k.badge, satz: k.satz, teaser: k.teaser,
-    knoepfe: { primaer: 'Ich will es ausprobieren', sekundaer: 'Zeit und Ort' },
-    termine: k.gruppen.map(g => {
-      const t = termineDer(g, mannschaften)
-      return { label: g.label ? [g.label, g.alter].filter(Boolean).join(', ') : undefined, zeiten: [...t.zeiten.map(z => z.text), ...(k.saison ? [k.saison] : [])], ort: t.ort }
-    }),
-    mitbringen: k.mitbringen,
-    fuerWen: k.fuerWen,
-    schwerpunkte: { titel: 'Das erwartet dich', liste: [...k.schwerpunkte.gross, ...k.schwerpunkte.klein] },
-    ablauf: k.ablauf,
-    leitung: leitungDer(k, mannschaften).map(l => ({ ...l, rolle: 'Kursleitung', foto: altesPortrait(l.name) })),
-    schluss: k.schluss,
-    bilder: { hero: foto(bild(k.bilder.hero), ''), mitte: foto(bild(k.bilder.mitte), ''), ablauf: foto(bild(k.bilder.ablauf), '') },
   }
 }

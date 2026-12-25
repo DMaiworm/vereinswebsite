@@ -12,18 +12,18 @@ import { person } from '@/lib/personen'
 import { bild, seitenMetadata } from '@/lib/seite'
 import { slotsVon, zeitText } from '@/lib/termine'
 
-const ABTEILUNG = '4b87e6f8-fbde-4472-9b55-d3481ded15ad'
-const LAUFTREFF = '90d1c3b3-b185-4626-bb78-efd439734c3c'
-const EARLY_BIRD = 'b8b1d841-6798-49fd-b062-074441c20c74'
+const ABTEILUNG = 'leichtathletik'
+const LAUFTREFF = 'lauftreff'
+const EARLY_BIRD = 'early-bird-intervalle'
 
 const THORGE = person('Thorge Loh', 'Thorge leitet die Abteilung, trainiert Kinder und Jugendliche und läuft beim Lauftreff vorneweg. Er besitzt die C-Trainerlizenz Leistungssport.')
 
 /** Zeiten der Sommersaison; gelten, solange im KlubHaus keine Trainingszeiten stehen. */
 const GRUPPEN = [
-  { teamId: '47127fbb-67de-4811-9fd0-c4cb0b996e7b', label: 'U8', titel: '6 bis 8 Jahre', text: 'Rennen, hüpfen, werfen. Alles ist Spiel, und keiner merkt, dass es Training war.', zeit: 'Donnerstags, 17:00 bis 18:00 Uhr' },
-  { teamId: '6c21fb28-12ca-405e-99dc-8bfe15e52606', label: 'U10', titel: '8 bis 10 Jahre', text: 'Staffel, Weitsprung, Ballwurf. Als „Wirbelwinde“ geht es zu den ersten Wettkämpfen.', zeit: 'Dienstags, 16:30 bis 17:30 Uhr' },
-  { teamId: '39bbfd94-9e8f-456d-b99c-dc66d9d9349b', label: 'U12', titel: '10 bis 12 Jahre', text: 'Jetzt kommt Technik dazu: Startblock, Absprung, Anlauf.', zeit: 'Dienstags, 17:45 bis 18:45 Uhr' },
-  { teamId: '79461267-b8a0-4ed4-b4ab-2ce6193c82b6', label: 'U16', titel: '13 bis 16 Jahre', text: 'Sprint, Sprung, Wurf und Mittelstrecke. Du findest heraus, was dir liegt.', zeit: 'Donnerstags, 18:15 bis 19:15 Uhr' },
+  { team: 'kinder-leichtathletik-06-08-jahre', label: 'U8', titel: '6 bis 8 Jahre', text: 'Rennen, hüpfen, werfen. Alles ist Spiel, und keiner merkt, dass es Training war.', zeit: 'Donnerstags, 17:00 bis 18:00 Uhr' },
+  { team: 'kinder-leichtathletik-08-10-jahre', label: 'U10', titel: '8 bis 10 Jahre', text: 'Staffel, Weitsprung, Ballwurf. Als „Wirbelwinde“ geht es zu den ersten Wettkämpfen.', zeit: 'Dienstags, 16:30 bis 17:30 Uhr' },
+  { team: 'kinder-leichtathletik-10-12-jahre', label: 'U12', titel: '10 bis 12 Jahre', text: 'Jetzt kommt Technik dazu: Startblock, Absprung, Anlauf.', zeit: 'Dienstags, 17:45 bis 18:45 Uhr' },
+  { team: 'jugend-leichtathletik-13-16-jahre', label: 'U16', titel: '13 bis 16 Jahre', text: 'Sprint, Sprung, Wurf und Mittelstrecke. Du findest heraus, was dir liegt.', zeit: 'Donnerstags, 18:15 bis 19:15 Uhr' },
 ]
 
 export const metadata = seitenMetadata({
@@ -33,15 +33,15 @@ export const metadata = seitenMetadata({
 
 export default async function AthleticsPage() {
   const [config, abteilung, sponsors, news] = await Promise.all([
-    fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', departmentId: ABTEILUNG }),
+    fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', department: ABTEILUNG }),
   ])
-  const zeit = (id: string, ersatz: string) => {
-    const slots = slotsVon(abteilung.mannschaften.find((m: Mannschaft) => m.id === id))
+  const zeit = (slug: string, ersatz: string) => {
+    const slots = slotsVon(abteilung.mannschaften.find((m: Mannschaft) => m.slug === slug))
     return slots.length ? slots.map(t => zeitText(t.wochentag, t.startTime, t.endTime)).join(' · ') : ersatz
   }
   const zeitLauftreff = zeit(LAUFTREFF, 'Donnerstags, 19:30 bis 20:30 Uhr')
   const zeitEarly = zeit(EARLY_BIRD, 'Mittwochs, 6:00 bis 7:00 Uhr')
-  const gruppen = GRUPPEN.map(g => ({ ...g, zeit: zeit(g.teamId, g.zeit) }))
+  const gruppen = GRUPPEN.map(g => ({ ...g, zeit: zeit(g.team, g.zeit) }))
 
   return (
     <>

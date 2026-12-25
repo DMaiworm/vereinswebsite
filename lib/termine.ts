@@ -13,6 +13,9 @@ export const wochentags = (tag: string) => gross(MEHRZAHL[tag] ?? tag)
 export const nachWoche = (a: Pick<TrainingSlot, 'wochentagNr' | 'startTime'>, b: Pick<TrainingSlot, 'wochentagNr' | 'startTime'>) =>
   ((a.wochentagNr + 6) % 7) - ((b.wochentagNr + 6) % 7) || a.startTime.localeCompare(b.startTime)
 
+/** Schlüssel, nach dem Termine in Wochenfolge sortieren. */
+export const sortierungVon = (s: Pick<TrainingSlot, 'wochentagNr' | 'startTime'>) => `${(s.wochentagNr + 6) % 7} ${s.startTime}`
+
 export const zeitText = (tag: string, von: string, bis: string) => `${wochentags(tag)}, ${von.slice(0, 5)} bis ${bis.slice(0, 5)} Uhr`
 
 /** Das KlubHaus liefert „Unbekannt“, wenn zu einem Termin keine Fläche hinterlegt ist. */

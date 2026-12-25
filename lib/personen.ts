@@ -1,5 +1,5 @@
 import type { Trainer } from './api'
-import { portrait } from './kurse'
+import { portrait } from './portraits'
 import { bild } from './seite'
 
 /** Trainer, die im KlubHaus noch fehlen. Porträt kommt aus `public/bilder/personen`. */

@@ -31,7 +31,8 @@ export function naechsteSpiele(team: TeamProfile, eigen: string, anzahl: number,
     }))
 }
 
-export const MANNSCHAFT_ID = {
-  erste: '6d2244d9-06dc-4bb5-ad92-44774c216780',
-  zweite: 'dbc1345f-3473-4ff6-94fd-7d0b44e0d89f',
+/** Slugs der Mannschaften im KlubHaus. */
+export const MANNSCHAFT = {
+  erste: '1-mannschaft',
+  zweite: '2-mannschaft',
 } as const

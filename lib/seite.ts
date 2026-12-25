@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { asset } from './assetPath'
-import type { KursAbteilung } from './kurse'
+
+export type KursAbteilung = 'fitness' | 'gesundheitssport' | 'kinderturnen'
 
 export const ABTEILUNGSNAME: Record<KursAbteilung, string> = {
   fitness: 'Fitness',

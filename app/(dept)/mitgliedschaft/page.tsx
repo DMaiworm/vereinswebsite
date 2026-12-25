@@ -4,7 +4,7 @@ import SponsorBand from '@/components/shared/layout/SponsorBand'
 import { fetchClubConfig, fetchSponsors } from '@/lib/api'
 import Knopf from '@/components/shared/Knopf'
 import { asset } from '@/lib/assetPath'
-import { portrait } from '@/lib/kurse'
+import { portrait } from '@/lib/portraits'
 import { bild, seitenMetadata } from '@/lib/seite'
 import { BEITRAEGE, DOKUMENTE, VEREIN } from '@/lib/verein'
 

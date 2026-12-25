@@ -1,6 +1,6 @@
 import Knopf from '@/components/shared/Knopf'
 import { mailHref } from '@/lib/kontakt'
-import { portrait } from '@/lib/kurse'
+import { portrait } from '@/lib/portraits'
 import { bild } from '@/lib/seite'
 
 const HANS_JUNG = portrait('Hans Jung')

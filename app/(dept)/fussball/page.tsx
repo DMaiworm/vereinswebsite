@@ -3,7 +3,7 @@ import AktuellesSection from '@/components/home/AktuellesSection'
 import Knopf from '@/components/shared/Knopf'
 import { probetrainingHref } from '@/lib/kontakt'
 import { bild, seitenMetadata } from '@/lib/seite'
-import { MANNSCHAFT_ID, ergebnisse, naechsteSpiele } from '@/lib/spiele'
+import { MANNSCHAFT, ergebnisse, naechsteSpiele } from '@/lib/spiele'
 import BaseNav from '@/components/shared/layout/BaseNav'
 import SiteFooter from '@/components/shared/layout/SiteFooter'
 import SponsorBand from '@/components/shared/layout/SponsorBand'
@@ -17,7 +17,7 @@ export const metadata = seitenMetadata({
   bild: 'fussball-lauf', pfad: '/fussball/',
 })
 
-const FUSSBALL_ID = '7ca78bec-5c43-4495-bd15-bb60534b961f'
+const ABTEILUNG = 'fussball-senioren'
 
 const FUSSBALL_NAV = [
   { label: '1. Mannschaft', href: '#erste',   active: true },
@@ -28,8 +28,8 @@ const FUSSBALL_NAV = [
 
 export default async function FussballPage() {
   const [config, sponsors, erste, zweite, news] = await Promise.all([
-    fetchClubConfig(), fetchSponsors(), fetchTeam(MANNSCHAFT_ID.erste), fetchTeam(MANNSCHAFT_ID.zweite),
-    fetchPublicNews({ scope: 'abteilung', departmentId: FUSSBALL_ID }),
+    fetchClubConfig(), fetchSponsors(), fetchTeam(MANNSCHAFT.erste), fetchTeam(MANNSCHAFT.zweite),
+    fetchPublicNews({ scope: 'abteilung', department: ABTEILUNG }),
   ])
   const logoUrl = config.logoWebUrl ?? config.logoUrl ?? null
   const letztes = erste.ergebnisse[0]

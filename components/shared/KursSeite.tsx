@@ -10,9 +10,8 @@ import KonzeptSection from '@/components/shared/sections/KonzeptSection'
 import TrainerCard from '@/components/shared/sections/TrainerCard'
 import KursCtaSection from '@/components/shared/sections/KursCtaSection'
 import { fetchClubConfig, fetchSponsors } from '@/lib/api'
-import { kurs } from '@/lib/kurse'
 import { kursansicht } from '@/lib/kursansicht'
-import { ABTEILUNGSNAME, seitenMetadata } from '@/lib/seite'
+import { ABTEILUNGSNAME, seitenMetadata, type KursAbteilung } from '@/lib/seite'
 import { probetrainingHref } from '@/lib/kontakt'
 
 export async function kursMetadata(slug: string): Promise<Metadata> {
@@ -20,8 +19,7 @@ export async function kursMetadata(slug: string): Promise<Metadata> {
   return seitenMetadata({ titel: k.name, text: `${k.satz} ${k.teaser}`.trim(), bild: k.bilder.hero?.src ?? '', pfad: `/${slug}/` })
 }
 
-export default async function KursSeite({ slug }: { slug: string }) {
-  const { abteilung } = kurs(slug)
+export default async function KursSeite({ slug, abteilung }: { slug: string; abteilung: KursAbteilung }) {
   const [config, sponsors, k] = await Promise.all([fetchClubConfig(), fetchSponsors(), kursansicht(slug)])
   const logoUrl = config.logoWebUrl ?? config.logoUrl ?? null
   const ausprobieren = { label: k.knoepfe.primaer, href: probetrainingHref(k.name) }

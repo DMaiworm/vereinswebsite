@@ -79,6 +79,7 @@ async function getList<T>(endpoint: string, params: Record<string, string>, cach
 
 export interface Department {
   id: string;
+  slug: string | null;
   name: string;
   icon: string | null;
   description: string | null;
@@ -178,8 +179,9 @@ export interface GalerieItem {
   testimonialAutor: string | null;
 }
 
-export interface Mannschaft {
+export interface Mannschaft extends TeamSeite {
   id: string;
+  slug: string | null;
   name: string;
   shortName: string | null;
   color: string;
@@ -201,6 +203,7 @@ export interface TeamSeite {
   badge: string | null;
   kurztext: string | null;
   heroCta: { primaer: string | null; sekundaer: string | null };
+  zielgruppeText: string | null;
   zeitraum: string | null;
   beschreibungTitel: string | null;
   punkte: string[];
@@ -242,6 +245,17 @@ export interface AbteilungProfile {
   langbeschreibung?: string | null;
   heroImageUrl: string | null;
   heroImageAlt: string | null;
+  tagline: string | null;
+  kurztext: string | null;
+  badge: string | null;
+  beschreibungTitel: string | null;
+  textFotoUrl: string | null;
+  heroCta: { primaer: string | null; sekundaer: string | null };
+  stats: { wert: string; label: string }[];
+  usps: { titel: string; text: string; icon: string | null }[];
+  kurse: { titel: string | null; text: string | null; planText: string | null; hinweisTitel: string | null; hinweisText: string | null; hinweisKnopf: string | null };
+  praevention: { titel: string | null; zitat: string | null; text: string | null; vorteile: string[]; fotoUrl: string | null } | null;
+  schluss: { titel: string | null; text: string | null; knopfPrimaer: string | null; knopfSekundaer: string | null };
   leitung: Trainer | null;
   trainer: Trainer[];
   mannschaften: Mannschaft[];
@@ -329,17 +343,17 @@ export async function fetchSponsors(): Promise<Sponsor[]> {
   return data;
 }
 
-/** Abteilungs-Profil (`?id=<deptId>`). */
-export async function fetchAbteilung(departmentId: string): Promise<AbteilungProfile> {
-  const abteilung = await getObject<AbteilungProfile>('public-abteilung', { id: departmentId });
-  if (!abteilung) throw new Error(`public-abteilung: ${departmentId} nicht gefunden`);
+/** Abteilungs-Profil (`?id=<slug>`). */
+export async function fetchAbteilung(slug: string): Promise<AbteilungProfile> {
+  const abteilung = await getObject<AbteilungProfile>('public-abteilung', { id: slug });
+  if (!abteilung) throw new Error(`public-abteilung: ${slug} nicht gefunden`);
   return abteilung;
 }
 
 /** Mannschafts-Profil (`?id=<slug>`). */
-export async function fetchTeam(teamId: string): Promise<TeamProfile> {
-  const team = await getObject<TeamProfile>('public-team', { id: teamId });
-  if (!team) throw new Error(`public-team: ${teamId} nicht gefunden`);
+export async function fetchTeam(slug: string): Promise<TeamProfile> {
+  const team = await getObject<TeamProfile>('public-team', { id: slug });
+  if (!team) throw new Error(`public-team: ${slug} nicht gefunden`);
   return team;
 }
 
@@ -371,15 +385,16 @@ export async function fetchGeschichte(): Promise<GeschichteResponse> {
  */
 export async function fetchPublicNews(params: {
   scope?: 'verein' | 'abteilung' | 'team';
-  departmentId?: string;
-  teamId?: string;
+  /** Slug der Abteilung bzw. Mannschaft. */
+  department?: string;
+  team?: string;
   limit?: number;
   offset?: number;
 } = {}): Promise<{ data: NewsEintrag[]; meta: Meta | null }> {
   const p: Record<string, string> = { club: CLUB_SLUG };
   if (params.scope)        p.scope      = params.scope;
-  if (params.departmentId) p.department = params.departmentId;
-  if (params.teamId)       p.team       = params.teamId;
+  if (params.department)   p.department = params.department;
+  if (params.team)         p.team       = params.team;
   if (params.limit  != null) p.limit  = String(params.limit);
   if (params.offset != null) p.offset = String(params.offset);
   return getList<NewsEintrag>('public-news', p);
