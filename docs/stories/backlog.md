@@ -12,7 +12,7 @@
 | [S-008](S-008-css-vereinfachung.md) | CSS-Vereinfachung: Font-Alias-Collapse + Route Group `(dept)` für zentrales Hell-Thema | done | app/globals.css, app/(dept)/, 24× layout.tsx |
 | [S-009](S-009-abteilungen-bereich-klubhaus.md) | Abteilungen-Bereich in der Klubhaus-App: CRUD für Abteilung, Teams & Trainer mit RLS | ready | Klubhaus-App, Supabase Auth, RLS |
 | [S-010](S-010-db-schema-audit-erweiterung.md) | DB-Schema-Audit & Erweiterung: fehlende Verein/Team/Trainer-Felder in Supabase + api.ts | ready | Supabase DB, Edge Functions, lib/api.ts |
-| [S-011](S-011-webapi-v1-migration.md) | Website-API-Migration auf `public-*` v1-Contract: Envelope, camelCase, `?club=`/`?id=`, Markdown, Fundgrube → public-lostfound | ready | lib/api.ts, app/layout.tsx, ~30× page.tsx, app/(dept)/fundgrube/ |
+| [S-011](S-011-webapi-v1-migration.md) | Website-API-Migration auf `public-*` v1-Contract: Envelope, camelCase, `?club=`/`?id=`, Markdown, Fundgrube → public-lostfound | done | lib/api.ts, app/layout.tsx, ~30× page.tsx, app/(dept)/fundgrube/ |
 | [S-012](S-012-topnav-konsolidierung.md) | TopNav-Konsolidierung: toter CTA-Button, falsches Kurs-Dropdown, fehlende Mobile-Nav, toter Code (JFVNav) | done | components/shared/layout/BaseNav.tsx, ~27× page.tsx |
 | [S-013](S-013-topnav-dropdown-regression.md) | TopNav-Regression: Abteilungs- und Kurs-Dropdown vermischt statt getrennt, Wortmarke kollidiert mit umbrechendem departmentLabel | superseded (siehe S-014) | components/shared/layout/BaseNav.tsx |
 | [S-014](S-014-topnav-neuausrichtung.md) | TopNav-Neuausrichtung: ein globales Abteilungen-Dropdown, Kurse direkt inline in der Nav (Overflow-Dropdown erst ab 5 Kursen), keine Intrapage-Deko auf Kurs-Unterseiten | review | components/shared/layout/BaseNav.tsx, 15× app/(dept)/*/page.tsx |
@@ -20,3 +20,8 @@
 | [S-016](S-016-mobile-card-grid-overflow.md) | Mobile: 2-spaltige Karten-Grids erzwingen horizontalen Overflow (Fußball-/Tischtennis-Trainerstab, Kinderturnen-Kursplan-Badges) | ready | components/fussball/StaffSection.tsx, components/tischtennis/TrainerSection.tsx, app/(dept)/kinderturnen/page.tsx |
 | [S-017](S-017-kids-in-bewegung-section-overlap.md) | Mobile: Gruppen-Überschriften überlappen Hero/Infokarten auf Kids-in-Bewegung | ready | app/(dept)/kids-in-bewegung/page.tsx |
 | [S-018](S-018-sponsorband-mobile-logo-clipping.md) | Mobile: SponsorBand schneidet zweites Partner-Logo ab (sitewide, ~30 Seiten) | ready | components/shared/layout/SponsorBand.tsx |
+
+## Epic WEB-06: Die Website kommt aus dem KlubHaus
+
+Geführt im KlubHaus-Repo (`docs/stories/epic-website-aus-dem-klubhaus.md`, S-1388 bis S-1392), damit es nur einen Stand gibt.
+Es schließt S-010 ab und setzt S-009 fort. Bis es fertig ist, beginnt hier nichts Neues.
