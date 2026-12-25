@@ -1,8 +1,8 @@
 import BaseNav from '@/components/shared/layout/BaseNav'
 import SiteFooter from '@/components/shared/layout/SiteFooter'
 import SponsorBand from '@/components/shared/layout/SponsorBand'
-import { fetchClubConfig, fetchSponsors, fetchGeschichte } from '@/lib/api'
-import type { GeschichteAera } from '@/lib/api'
+import { fetchClubConfig, fetchSponsors } from '@/lib/api'
+import { CHRONIK, FESTSCHRIFT } from '@/lib/chronik'
 import Knopf from '@/components/shared/Knopf'
 import { mailHref } from '@/lib/kontakt'
 import { bild, seitenMetadata } from '@/lib/seite'
@@ -11,23 +11,6 @@ import { VEREIN } from '@/lib/verein'
 export const metadata = seitenMetadata({
   titel: 'Geschichte', text: 'Angefangen hat es 1947 mit einem Ball. Heute sind wir ein Verein für den ganzen Ort.', bild: 'sportheim', pfad: '/geschichte/',
 })
-
-/** Im KlubHaus eingetragen, aber nicht haltbar: Der Verein ist von 1947, 2024 war kein 80. Jubiläum. */
-const UNBELEGT = new Set(['80 Jahre Momentum', 'Digitale Transformation'])
-
-/** Quelle: Baufortschritt und Beiträge auf www.sg-huenstetten.de, jfv-huenstetten.de. */
-const ms = (jahr: number, titel: string, beschreibung: string, foto?: string) =>
- ({ id: `website-${jahr}-${titel}`, jahr, titel, beschreibung, fotoUrl: foto ? bild(foto) : null })
-const SPORTPARK: GeschichteAera = {
- id: 'website-sportpark', titel: 'Der neue Sportpark', zeitraum: '2020 bis heute',
- meilensteine: [
- ms(2020, 'Erster Spatenstich', 'Am 30. Oktober beginnt in Görsroth das größte Bauvorhaben der Vereinsgeschichte. Elf Tage später rollen die Bagger.'),
- ms(2022, 'Das Vereinsheim entsteht', 'Neben Kunstrasen und Laufbahn wächst das neue Vereinsheim in die Höhe. Die Mitglieder packen mit an: Eigenleistungen im Wert von rund 200.000 Euro hat der Verein zugesagt.', 'sportheim'),
- ms(2023, 'Wärme aus der Erde', 'Das Jahr des Innenausbaus. Dazu kommen Photovoltaik auf dem Dach und eine Erdwärmeheizung.'),
- ms(2024, 'Einzug', 'Im April stehen die Möbel. Der Gymnastikraum wird zur Heimat für Yoga, Pilates und Rücken-Fit.', 'yoga'),
- ms(2025, 'Meister auf eigenem Platz', 'Die C-Jugend holt den ersten Titel im Biogrund Sportpark. Zum 1. Juli schließt sich die SG dem Jugendförderverein Hünstetten an.', 'kunstrasen'),
- ],
-}
 
 const GESCHICHTE_NAV = [
  { label: 'Gründung', href: '#gruendung' },
@@ -41,11 +24,13 @@ type MilestoneProps = {
  title: string
  desc: string
  imageUrl?: string
+ imageText?: string
+ imageSize?: [number, number]
  dotClass: string
  align: 'left' | 'right'
 }
 
-function MilestoneItem({ year, title, desc, imageUrl, dotClass, align }: MilestoneProps) {
+function MilestoneItem({ year, title, desc, imageUrl, imageText, imageSize, dotClass, align }: MilestoneProps) {
  const card = (
  <div className={`bg-white p-6 rounded-2xl shadow-md inline-block ${align === 'left' ? 'border-r-4 border-primary' : 'border-l-4 border-secondary-container'}`}>
  <span className="text-3xl font-headline font-black text-primary block mb-1">{year}</span>
@@ -54,16 +39,20 @@ function MilestoneItem({ year, title, desc, imageUrl, dotClass, align }: Milesto
  </div>
  )
 
+ const [w, h] = imageSize ?? [4, 3]
  const img = imageUrl ? (
- // eslint-disable-next-line @next/next/no-img-element
- <img alt="" className="w-32 h-24 object-cover rounded-xl shadow-lg border-2 border-white" src={imageUrl} />
+ <figure className="w-full">
+ {/* eslint-disable-next-line @next/next/no-img-element */}
+ <img alt="" loading="lazy" style={{ width: `min(100%, ${18 * w / h}rem)`, aspectRatio: `${w} / ${h}` }} className="object-cover rounded-xl shadow-lg border-4 border-white" src={imageUrl} />
+ {imageText && <figcaption className="mt-2 text-xs text-on-surface-variant">{imageText}</figcaption>}
+ </figure>
  ) : null
 
- const dot = <div className={`z-10 w-4 h-4 ${dotClass} rounded-full absolute left-4 md:left-1/2 md:-ml-2 mt-4 md:mt-0`}></div>
+ const dot = <div className={`z-10 w-4 h-4 ${dotClass} rounded-full absolute -left-3 top-6 md:top-auto md:left-1/2 md:-ml-2 mt-4 md:mt-0`}></div>
 
  if (align === 'left') {
  return (
- <div className="relative flex flex-col md:flex-row items-center">
+ <div className="relative flex flex-col md:flex-row items-stretch md:items-center">
  <div className="md:w-1/2 md:pr-12 md:text-right">{card}</div>
  {dot}
  <div className="md:w-1/2 md:pl-12 mt-4 md:mt-0">{img}</div>
@@ -71,9 +60,9 @@ function MilestoneItem({ year, title, desc, imageUrl, dotClass, align }: Milesto
  )
  }
  return (
- <div className="relative flex flex-col md:flex-row items-center">
+ <div className="relative flex flex-col md:flex-row items-stretch md:items-center">
  <div className="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-4 md:mt-0">
- {img && <div className="ml-auto w-fit">{img}</div>}
+ {img && <div className="[&_img]:md:ml-auto">{img}</div>}
  </div>
  {dot}
  <div className="md:w-1/2 md:pl-12 order-1 md:order-2">{card}</div>
@@ -88,9 +77,8 @@ const ERA_STYLES = [
 ]
 
 export default async function GeschichtePage() {
- const [config, sponsors, geschichte] = await Promise.all([fetchClubConfig(), fetchSponsors(), fetchGeschichte()])
+ const [config, sponsors] = await Promise.all([fetchClubConfig(), fetchSponsors()])
  const logoUrl = config.logoWebUrl ?? config.logoUrl
- const aeren = [...geschichte.aeren.map(a => ({ ...a, meilensteine: a.meilensteine.filter(m => !UNBELEGT.has(m.titel)) })), SPORTPARK]
 
  return (
  <div className="bg-background text-on-background font-body selection:bg-secondary-container selection:text-on-secondary-container">
@@ -111,8 +99,8 @@ export default async function GeschichtePage() {
  {/* eslint-disable-next-line @next/next/no-img-element */}
  <img
  alt=""
- className="w-full h-full object-cover opacity-60"
- src={bild('sportheim')}
+ className="w-full h-full object-cover object-[50%_25%] opacity-70"
+ src={bild('chronik/mannschaft-1947')}
  />
  <div className="absolute inset-0 bg-gradient-to-r from-[rgba(5,40,86,1)] via-[rgba(5,40,86,0.80)] to-transparent"></div>
  </div>
@@ -126,7 +114,7 @@ export default async function GeschichtePage() {
  <span className="text-secondary-container">mit einem Ball.</span>
  </h1>
  <p className="text-xl md:text-2xl font-body text-white/80 max-w-2xl font-medium">
- 1947 wollten ein paar Görsrother Fußball spielen. Was daraus geworden ist, liest du hier.
+ 1947 wollten zwanzig Görsrother Fußball spielen. Was daraus geworden ist, liest du hier.
  </p>
  </div>
  </div>
@@ -136,32 +124,27 @@ export default async function GeschichtePage() {
  <section id="chronik" className="py-12 bg-surface relative timeline-line">
  <div className="container mx-auto px-6 relative">
 
- {aeren.length === 0 ? (
- <div className="text-center py-24">
- <p className="text-2xl font-headline font-black text-on-surface-variant uppercase tracking-tight">
- Die Chronik ist gerade in Arbeit.
- </p>
- <p className="mt-3 text-on-surface-variant">Schau bald wieder vorbei.</p>
- </div>
- ) : (
- aeren.map((aera, aeraIdx) => {
+ {CHRONIK.map((aera, aeraIdx) => {
  const style = ERA_STYLES[aeraIdx % 2]
  const isFirstAera = aeraIdx === 0
  return (
- <div key={aera.id} id={isFirstAera ? 'gruendung' : undefined} className={`mb-32 ${aeraIdx > 0 ? 'pt-24' : ''}`}>
+ <div key={aera.titel} id={isFirstAera ? 'gruendung' : undefined} className={`mb-20 ${aeraIdx > 0 ? 'pt-12' : ''}`}>
  <div className="flex justify-center mb-16">
- <h2 className={`text-3xl md:text-4xl font-headline font-black ${style.headerText} uppercase tracking-tight ${style.headerBg} px-8 py-3`}>
- {aera.titel.toUpperCase()}{aera.zeitraum ? ` (${aera.zeitraum})` : ''}
+ <h2 className={`text-3xl md:text-4xl font-headline font-black ${style.headerText} uppercase tracking-tight text-center ${style.headerBg} px-8 py-3`}>
+ {aera.titel}
+ <span className="block text-lg md:text-xl normal-case tracking-normal font-bold mt-1">{aera.zeitraum}</span>
  </h2>
  </div>
  <div className="space-y-16">
  {aera.meilensteine.map((ms, msIdx) => (
  <MilestoneItem
- key={ms.id}
- year={String(ms.jahr)}
+ key={ms.titel}
+ year={ms.jahr}
  title={ms.titel}
- desc={ms.beschreibung ?? ''}
- imageUrl={ms.fotoUrl ?? undefined}
+ desc={ms.text}
+ imageUrl={ms.foto && bild(ms.foto)}
+ imageText={ms.fotoText}
+ imageSize={ms.masse}
  dotClass={style.dotClass}
  align={msIdx % 2 === 0 ? 'left' : 'right'}
  />
@@ -175,7 +158,7 @@ export default async function GeschichtePage() {
  <div>
  <h3 className="text-3xl font-headline font-black text-secondary-container mb-4">Wer hat noch Fotos auf dem Dachboden?</h3>
  <p className="text-white font-body text-lg max-w-2xl">
- Alte Mannschaftsbilder, Eintrittskarten, Zeitungsausschnitte: Uns fehlen Bilder aus den ersten Jahrzehnten. Schick uns einen Scan, und deine Erinnerung wird Teil dieser Seite.
+ Alte Mannschaftsbilder, Eintrittskarten, Zeitungsausschnitte: Uns fehlen vor allem Bilder aus den Siebzigern und Achtzigern. Schick uns einen Scan, und deine Erinnerung wird Teil dieser Seite.
  </p>
  </div>
  <Knopf cta={{ label: 'Foto schicken', href: mailHref('Fotos für die Vereinschronik') }} className="mt-6 md:mt-0 shrink-0 bg-secondary-container text-primary px-8 py-3 rounded-xl font-bold" />
@@ -184,8 +167,12 @@ export default async function GeschichtePage() {
  )}
  </div>
  )
- })
- )}
+ })}
+
+ <p className="text-center text-on-surface-variant max-w-2xl mx-auto relative bg-surface py-4">
+ Quelle: Festschrift zum 77. Jubiläum von Michael Larisch, nach den Erinnerungen von Karl-Heinz Faust.{' '}
+ <a className="text-primary font-bold underline" href={FESTSCHRIFT} target="_blank" rel="noopener">Festschrift lesen (PDF)</a>
+ </p>
 
  </div>
  </section>
