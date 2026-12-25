@@ -33,18 +33,22 @@ export default function TeamIntro1({
           isDark ? 'bg-navy-mid' : 'bg-mist-mid'
         }`}
       >
-        {t.fotoUrl && (
+        {t.fotoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             alt={`${t.vorname} ${t.nachname}`}
             className="w-full h-full object-cover object-top"
             src={t.fotoUrl}
           />
-        )}
+) : (
+<span className="w-full h-full flex items-center justify-center" aria-hidden="true">
+<span className="material-symbols-outlined text-navy/40 text-5xl">person</span>
+</span>
+)}
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="label-cap text-gold mb-2">{role}</p>
+        <p className={`label-cap ${isDark ? 'text-gold' : 'text-ink-soft'} mb-2`}>{role}</p>
         <h3
           className={`font-display font-black text-2xl tracking-display mb-3 ${
             isDark ? 'text-chalk' : 'text-navy'
@@ -54,8 +58,8 @@ export default function TeamIntro1({
         </h3>
         {t.bio && (
           <p
-            className={`text-sm leading-relaxed mb-5 line-clamp-4 ${
-              isDark ? 'text-chalk/50' : 'text-ink-soft/60'
+            className={`text-sm leading-relaxed mb-5 ${
+              isDark ? 'text-chalk/80' : 'text-ink-soft'
             }`}
           >
             {t.bio}

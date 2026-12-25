@@ -1,4 +1,5 @@
 import type { GalerieItem } from '@/lib/api'
+import Knopf, { type Cta } from '@/components/shared/Knopf'
 
 interface GalerieGridProps {
   galerie?: GalerieItem[]
@@ -16,6 +17,8 @@ interface GalerieGridProps {
     caption?: string
   }
   height?: number
+  /** Dritte Kachel: Einladung statt Bild. */
+  einladung?: { text: string; cta: Cta }
 }
 
 export default function GalerieGrid({
@@ -26,6 +29,7 @@ export default function GalerieGrid({
   staticMain,
   staticSecondary,
   height = 480,
+  einladung,
 }: GalerieGridProps) {
   const hasDb = galerie && galerie.length > 0
 
@@ -62,12 +66,9 @@ export default function GalerieGrid({
           <div>
             <p className="sec-num mb-3">{sectionNum}</p>
             <h2 className="display-giant text-navy" style={{ fontSize: 'clamp(32px, 5vw, 72px)' }}>
-              {title ?? <>Kinetic <span className="text-outline-navy">Moments</span></>}
+              {title ?? <>Aus der <span className="text-outline-navy">Halle</span></>}
             </h2>
           </div>
-          <button className="label-cap text-navy/50 hover:text-navy transition-colors flex items-center gap-2">
-            Alle ansehen <span className="material-symbols-outlined text-sm">grid_view</span>
-          </button>
         </div>
 
         <div className="grid grid-cols-12 gap-4">
@@ -83,10 +84,10 @@ export default function GalerieGrid({
                 <p className="font-display font-bold text-chalk text-xl tracking-display">{mainItem.titel}</p>
               )}
               {mainItem?.testimonialText && (
-                <p className="text-chalk/60 text-sm mt-2 italic">
+                <p className="text-chalk/80 text-sm mt-2 italic">
                   &ldquo;{mainItem.testimonialText}&rdquo;
                   {mainItem.testimonialAutor && (
-                    <span className="not-italic text-chalk/40 ml-2">— {mainItem.testimonialAutor}</span>
+                    <span className="not-italic text-chalk/70 ml-2">— {mainItem.testimonialAutor}</span>
                   )}
                 </p>
               )}
@@ -107,10 +108,12 @@ export default function GalerieGrid({
             ) : (
               <div className="rounded-lg flex-1 bg-mist-mid" />
             )}
-            <div className="bg-navy rounded-lg flex-1 flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-navy-mid transition-colors group p-6">
-              <span className="material-symbols-outlined fill-icon text-gold text-4xl group-hover:scale-110 transition-transform">gallery_thumbnail</span>
-              <p className="label-cap text-chalk/60 text-center">Vereins-Galerie<br />entdecken</p>
-            </div>
+            {einladung && (
+              <div className="bg-navy rounded-lg flex-1 flex flex-col items-center justify-center gap-5 p-6">
+                <p className="font-display font-bold text-chalk text-xl text-center tracking-display">{einladung.text}</p>
+                <Knopf cta={einladung.cta} className="bg-gold text-navy label-cap px-6 py-3 rounded-sm hover:bg-gold-dim transition-colors" />
+              </div>
+            )}
           </div>
         </div>
       </div>

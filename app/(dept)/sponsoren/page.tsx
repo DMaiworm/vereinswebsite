@@ -1,4 +1,12 @@
 import { fetchClubConfig, fetchSponsors } from '@/lib/api'
+import Knopf from '@/components/shared/Knopf'
+import { mailHref } from '@/lib/kontakt'
+import { bild, seitenMetadata } from '@/lib/seite'
+import { VEREIN } from '@/lib/verein'
+
+export const metadata = seitenMetadata({
+  titel: 'Partner und Sponsoren', text: 'Firmen aus der Region machen unseren Sport möglich. So werden Sie Partner der SG Hünstetten.', bild: 'sportpark-nacht', pfad: '/sponsoren/',
+})
 import BaseNav from '@/components/shared/layout/BaseNav'
 import SiteFooter from '@/components/shared/layout/SiteFooter'
 import UnserePartner from '@/components/shared/sections/UnserePartner'
@@ -7,20 +15,14 @@ import VielfaltKooperation from '@/components/shared/sections/VielfaltKooperatio
 import SponsoringInAction from '@/components/shared/sections/SponsoringInAction'
 
 const SPONSOREN_NAV = [
- { label: 'Sponsoring', href: '#' },
  { label: 'Partner', href: '#partner', active: true },
- { label: 'Pakete', href: '#pakete' },
+ { label: 'Möglichkeiten', href: '#pakete' },
  { label: 'Kontakt', href: '#kontakt' },
 ]
 
 export default async function SponsorenPage() {
- let logoUrl: string | null = null
- let sponsors: Awaited<ReturnType<typeof fetchSponsors>> = []
- try {
- const config = await fetchClubConfig()
- logoUrl = config.logoWebUrl ?? config.logoUrl
- sponsors = await fetchSponsors().catch(() => [])
- } catch { /* Fallback */ }
+  const [config, sponsors] = await Promise.all([fetchClubConfig(), fetchSponsors()])
+  const logoUrl = config.logoWebUrl ?? config.logoUrl
  return (
  <div className="bg-background font-body text-on-surface">
 
@@ -29,29 +31,25 @@ export default async function SponsorenPage() {
  <main className="pt-16">
 
  {/* Hero Section */}
- <section className="relative h-[870px] flex items-center overflow-hidden vanguard-gradient">
+ <section className="relative min-h-[600px] md:h-[720px] py-20 flex items-center overflow-hidden vanguard-gradient">
  <div className="absolute inset-0 opacity-40">
  {/* eslint-disable-next-line @next/next/no-img-element */}
- <img alt="Dramatic sports stadium at night" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUnclHGaTb7Ch5I6cMu_-5Jb8cGqz8EDh_kVRCtUKnlnihHPEDD3J8l1x-YhcOi1fmP_rdvX-hmp_JMZbTyRm68ibX6JueOUsVr4TKjJyKhrU-SUnUm9cGHvdu_JGsSETd1UjHIi4uvAQ0p_JPoxAevAbGQpcKUMgX-whIZIQYcMmuW871T_NXwfuntqGgjifDBSX7Oc3AGLV9czUy4wHTyoJAMzqp6NaxMEAJw8f5O3BeMOF-NTitE6d_q4zI4I8G1qwHFz2da_U" />
+ <img alt="" className="w-full h-full object-cover" src={bild('sportpark-nacht')} />
  </div>
  <div className="container mx-auto px-8 relative z-10">
  <div className="max-w-4xl">
  <span className="inline-block bg-secondary-container text-on-secondary-container font-headline font-black uppercase px-4 py-1 tracking-widest mb-6 ">
- SG HÜNSTETTEN PARTNERSHIP
+ Partner und Sponsoren
  </span>
  <h1 className="text-white font-headline font-black uppercase text-4xl sm:text-6xl md:text-8xl leading-[0.9] tracking-tighter mb-8 break-words">
- GEMEINSAM ZUM <span className="text-secondary-container">ERFOLG</span>
+ Ihr Name. <span className="text-secondary-container">Unser Flutlicht.</span>
  </h1>
  <p className="text-white/90 text-xl md:text-2xl font-body max-w-2xl leading-relaxed">
- Seit 80 Jahren verbinden wir Tradition mit sportlicher Exzellenz. Werden Sie Teil unserer Vision und gestalten Sie die Zukunft des Sports in Hünstetten aktiv mit.
+ Trikots, Bälle, Strom für den Abend: Vieles davon bezahlen Firmen aus der Nachbarschaft. Dafür kennt sie hier jeder.
  </p>
  <div className="mt-12 flex flex-wrap gap-6">
- <button className="bg-secondary-container text-on-secondary-container font-headline font-black uppercase px-10 py-4 rounded-xl text-lg shadow-2xl hover:scale-105 transition-transform">
- JETZT PARTNER WERDEN
- </button>
- <button className="border-2 border-white/30 text-white font-headline font-bold uppercase px-10 py-4 rounded-xl text-lg backdrop-blur-sm hover:bg-white/10 transition-colors">
- UNSERE STORY
- </button>
+ <Knopf cta={{ label: 'Partner werden', href: mailHref('Partnerschaft mit der SG Hünstetten') }} className="bg-secondary-container text-on-secondary-container font-headline font-black px-10 py-4 rounded-xl text-lg shadow-2xl" />
+ <Knopf cta={{ label: 'Wer schon dabei ist', href: '#partner' }} className="border-2 border-white/40 text-white font-headline font-bold px-10 py-4 rounded-xl text-lg hover:bg-white/10 transition-colors" />
  </div>
  </div>
  </div>
@@ -63,19 +61,19 @@ export default async function SponsorenPage() {
  <div className="container mx-auto px-8">
  <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
  <div className="p-4 bg-surface-container-lowest rounded-3xl shadow-lg border-b-4 border-secondary-container transform hover:-translate-y-2 transition-transform">
- <div className="text-primary font-headline font-black text-5xl mb-2">45+</div>
- <div className="text-on-surface-variant font-label font-bold uppercase tracking-widest text-xs">Aktive Partner</div>
+ <div className="text-primary font-headline font-black text-3xl md:text-5xl mb-2">{sponsors.length}</div>
+ <div className="text-on-surface-variant font-label font-bold uppercase tracking-widest text-xs">Partner</div>
  </div>
  <div className="p-4 bg-surface-container-lowest rounded-3xl shadow-lg border-b-4 border-secondary-container transform hover:-translate-y-2 transition-transform">
- <div className="text-primary font-headline font-black text-5xl mb-2">800+</div>
+ <div className="text-primary font-headline font-black text-3xl md:text-5xl mb-2">{config.stats.mitglieder ?? '840+'}</div>
  <div className="text-on-surface-variant font-label font-bold uppercase tracking-widest text-xs">Mitglieder</div>
  </div>
  <div className="p-4 bg-surface-container-lowest rounded-3xl shadow-lg border-b-4 border-secondary-container transform hover:-translate-y-2 transition-transform">
- <div className="text-primary font-headline font-black text-5xl mb-2">12</div>
+ <div className="text-primary font-headline font-black text-3xl md:text-5xl mb-2">7</div>
  <div className="text-on-surface-variant font-label font-bold uppercase tracking-widest text-xs">Abteilungen</div>
  </div>
  <div className="p-4 bg-surface-container-lowest rounded-3xl shadow-lg border-b-4 border-secondary-container transform hover:-translate-y-2 transition-transform">
- <div className="text-primary font-headline font-black text-5xl mb-2">1944</div>
+ <div className="text-primary font-headline font-black text-3xl md:text-5xl mb-2">{VEREIN.gruendungsjahr}</div>
  <div className="text-on-surface-variant font-label font-bold uppercase tracking-widest text-xs">Gründungsjahr</div>
  </div>
  </div>
@@ -87,24 +85,20 @@ export default async function SponsorenPage() {
  <div className="max-w-7xl mx-auto px-8 grid md:grid-cols-2 gap-16 items-center">
  <div>
  <h2 className="font-headline text-4xl md:text-5xl font-black text-primary leading-tight mb-6">
- Werden Sie Teil unserer <span className="bg-secondary-container px-2">Erfolgsgeschichte.</span>
+ Reden wir <span className="bg-secondary-container px-2">miteinander.</span>
  </h2>
  <p className="text-lg text-on-surface-variant mb-10 leading-relaxed">
- Wir bieten Unternehmen vielfältige Möglichkeiten, sich regional zu engagieren und die Markenpräsenz in einem hochemotionalen Umfeld zu steigern. Von Bandenwerbung bis hin zu digitalen Partnerschaften.
+ Es gibt kein fertiges Paket von der Stange. Sagen Sie uns, was Ihnen wichtig ist, dann finden wir etwas, das zu Ihrem Betrieb und zu unserem Sport passt.
  </p>
  <div className="flex flex-col sm:flex-row gap-4">
- <a className="inline-flex items-center justify-center bg-primary text-on-primary px-8 py-4 rounded-lg font-bold hover:bg-primary-container transition-all shadow-xl shadow-primary/10" href="#">
- Partner-Pakete ansehen
- </a>
- <a className="inline-flex items-center justify-center bg-white text-primary border border-primary/10 px-8 py-4 rounded-lg font-bold hover:bg-surface-container-low transition-all" href="#">
- Kontakt aufnehmen
- </a>
+ <Knopf cta={{ label: 'E-Mail an den Vorstand', href: mailHref('Partnerschaft mit der SG Hünstetten') }} className="bg-primary text-on-primary px-8 py-4 rounded-lg font-bold hover:bg-primary-container transition-all shadow-xl" />
+ <Knopf cta={{ label: 'Möglichkeiten ansehen', href: '#pakete' }} className="bg-white text-primary border border-primary/20 px-8 py-4 rounded-lg font-bold hover:bg-surface-container-low transition-all" />
  </div>
  </div>
  <div className="relative">
  <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl relative z-10">
  {/* eslint-disable-next-line @next/next/no-img-element */}
- <img alt="Business professionals shaking hands in a stadium setting" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2fU-GnIgjdeKaOcGDix24SdaWNRPMgVJg-GVmUqn_JqAo-RqgLyXnOIkkKig-BAR1Tdh2oORC3p_EZ-Rq1Gn_W4oZCGsOSQTtHYpgQ0eM_zm6kIWUDqDi673xTp8h4DnUWc6UGIe2iidaKJvFrwjQj3n_AvCj-gYi3k8Nm-NrEy0dS1Bb-B-D9xW2GOhB9DST3VGZ8987wiKl7DmPiwl-cR0u5CbJs98gdFS-8uDqkAQkejrrH6o2GN7UsdCw-BPnygkKK8aCwyM" />
+ <img alt="" className="w-full h-full object-cover" src={bild('fussball-spiel')} />
  </div>
  <div className="absolute -bottom-8 -left-8 w-48 h-48 bg-secondary-container rounded-2xl -z-0 opacity-50"></div>
  <div className="absolute -top-8 -right-8 w-32 h-32 border-4 border-primary rounded-full -z-0"></div>

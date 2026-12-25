@@ -74,7 +74,7 @@ components/shared/sections/KursInfoGrid.tsx
 **Kurszeit:** Mittwochs, 15:15 – 16:00 Uhr  
 **Ort:** Turnhalle, Hünstetten  
 **Mitzubringen:** Bequeme Kleidung, Krabbeldecke, Lieblingsschmusetier  
-**Trainerin:** Carina Faust, Tel. 0178 7820848 (WhatsApp)
+**Trainerin:** Carina Faust, Tel. [Nummer entfernt] (WhatsApp)
 
 **ContentSplit-Text:**
 - Schon in der Übergangszeit vom Baby zum Kleinkind fördert altersangemessene Bewegungsförderung die psychosoziale, geistige und motorische Entwicklung des Kindes.
@@ -94,7 +94,7 @@ components/shared/sections/KursInfoGrid.tsx
 **TrainerCard:**
 - role: „Deine Trainerin"
 - name: „Carina Faust"
-- bio: „Carina begleitet die Kleinsten mit viel Geduld und Einfühlungsvermögen. Mit langjähriger Erfahrung in der frühkindlichen Bewegungsförderung schafft sie eine liebevolle Atmosphäre, in der jedes Kind und jede Bezugsperson willkommen ist. Kontakt: 0178 7820848 (WhatsApp)"
+- bio: „Carina begleitet die Kleinsten mit viel Geduld und Einfühlungsvermögen. Mit langjähriger Erfahrung in der frühkindlichen Bewegungsförderung schafft sie eine liebevolle Atmosphäre, in der jedes Kind und jede Bezugsperson willkommen ist. Kontakt: [Nummer entfernt] (WhatsApp)"
 - skills: [„Frühkindliche Bewegungsförderung", „Eltern-Kind-Turnen"]
 
 ---
@@ -106,7 +106,7 @@ components/shared/sections/KursInfoGrid.tsx
 **Kurszeit:** Montags, 15:15 – 16:15 Uhr  
 **Ort:** Turnhalle, Hünstetten  
 **Mitzubringen:** Bequeme Kleidung, Hallenschuhe (auch für Begleitperson), Getränk  
-**Trainerin:** Carina Faust, Tel. 0178 7820848 (WhatsApp)
+**Trainerin:** Carina Faust, Tel. [Nummer entfernt] (WhatsApp)
 
 **ContentSplit-Text:**
 - Das Kleinkinderturnen ist ein Angebot für Kinder ab ca. 1,5 bis 3 Jahren, die gemeinsam mit Mama, Papa oder auch Oma und Opa erste Turnversuche starten möchten.
@@ -126,7 +126,7 @@ components/shared/sections/KursInfoGrid.tsx
 **TrainerCard:**
 - role: „Deine Trainerin"
 - name: „Carina Faust"
-- bio: „Mit ihrer Erfahrung in der frühkindlichen Bewegungsförderung schafft Carina eine offene und herzliche Atmosphäre für Kinder und Eltern. Für Anmeldung und Schnupperstunden meldet euch bitte per WhatsApp: 0178 7820848"
+- bio: „Mit ihrer Erfahrung in der frühkindlichen Bewegungsförderung schafft Carina eine offene und herzliche Atmosphäre für Kinder und Eltern. Für Anmeldung und Schnupperstunden meldet euch bitte per WhatsApp: [Nummer entfernt]"
 - skills: [„Frühkindliche Bewegungsförderung", „Eltern-Kind-Turnen"]
 
 ---
@@ -140,11 +140,11 @@ components/shared/sections/KursInfoGrid.tsx
 
 **Gruppe 1** (ab 3,5 Jahren bis Vorschulalter):  
 Kurszeit: Dienstags, 15:30 – 16:15 Uhr  
-Kontakt: Friederike Frömel (friederikefroemel@hotmail.com) · Anne Bicanic  
+Kontakt: Friederike Frömel ([Mail entfernt]) · Anne Bicanic  
 
 **Gruppe 2** (Vorschule bis Ende 1. Klasse, 5–7 Jahre):  
 Kurszeit: Mittwochs, 16:45 – 17:30 Uhr  
-Kontakt: Stefanie Specht (WhatsApp: 0173-4689586) · Kerstin Hildebrand  
+Kontakt: Stefanie Specht (WhatsApp: [Nummer entfernt]) · Kerstin Hildebrand  
 
 **Anmeldung:** Gruppe 1 per E-Mail an Friederike Frömel, Gruppe 2 per WhatsApp bei Stefanie Specht. Teilnehmerzahl begrenzt.
 
@@ -164,8 +164,8 @@ Kontakt: Stefanie Specht (WhatsApp: 0173-4689586) · Kerstin Hildebrand
 - Blockquote: „Unser Team freut sich über jeden neuen Besuch – und über Hilfe beim Auf- und Abbau der Stationen!"
 
 **TrainerCards:** 2× (eine pro Gruppe)
-- TrainerCard 1: role „Gruppe 1 – Trainerin", name „Friederike Frömel & Anne Bicanic", bio „Friederike und Anne begleiten eure Kinder (ab 3,5 Jahren bis Vorschulalter) dienstags von 15:30 bis 16:15 Uhr in der Mehrzweckhalle Görsroth. Anmeldung per E-Mail: friederikefroemel@hotmail.com", skills [„Kindersport", „Bewegungsförderung"]
-- TrainerCard 2: role „Gruppe 2 – Trainerin", name „Stefanie Specht & Kerstin Hildebrand", bio „Stefanie und Kerstin betreuen Kinder im Vorschul- und frühen Grundschulalter (5–7 Jahre) mittwochs von 16:45 bis 17:30 Uhr. Anmeldung per WhatsApp: 0173-4689586", skills [„Kindersport", „Bewegungsförderung"]
+- TrainerCard 1: role „Gruppe 1 – Trainerin", name „Friederike Frömel & Anne Bicanic", bio „Friederike und Anne begleiten eure Kinder (ab 3,5 Jahren bis Vorschulalter) dienstags von 15:30 bis 16:15 Uhr in der Mehrzweckhalle Görsroth. Anmeldung per E-Mail: [Mail entfernt]", skills [„Kindersport", „Bewegungsförderung"]
+- TrainerCard 2: role „Gruppe 2 – Trainerin", name „Stefanie Specht & Kerstin Hildebrand", bio „Stefanie und Kerstin betreuen Kinder im Vorschul- und frühen Grundschulalter (5–7 Jahre) mittwochs von 16:45 bis 17:30 Uhr. Anmeldung per WhatsApp: [Nummer entfernt]", skills [„Kindersport", „Bewegungsförderung"]
 
 **KursCtaSection:** footnote „Teilnehmerzahl begrenzt – frühzeitig anmelden!"
 
@@ -178,7 +178,7 @@ Kontakt: Stefanie Specht (WhatsApp: 0173-4689586) · Kerstin Hildebrand
 **Kurszeit:** Freitags, 17:30 – 18:30 Uhr  
 **Ort:** Turnhalle, Hünstetten  
 **Mitzubringen:** Sportschuhe, Wasserflasche  
-**Trainerinnen:** Hanna Stein (0176 66611304) + Inken Bandow (0176 24903592)
+**Trainerinnen:** Hanna Stein ([Nummer entfernt]) + Inken Bandow ([Nummer entfernt])
 
 **ContentSplit-Text:**
 - Kinder im Grundschulalter sind bewegungsfreudig und lieben den Ausgleich zum Sitzen in der Schule. In diesem Kurs haben sie die Möglichkeit, sich auszutoben und erste Erfahrungen mit gezieltem Körper- und Schnelligkeitstraining zu machen.
@@ -196,8 +196,8 @@ Kontakt: Stefanie Specht (WhatsApp: 0173-4689586) · Kerstin Hildebrand
 - Blockquote: „Wir, Hanna und Inken, freuen uns über jeden neuen Besuch und würden auch dein Kind gerne in unserer nächsten Stunde begrüßen."
 
 **TrainerCards:** 2× (eine pro Trainerin)
-- TrainerCard 1: role „Deine Trainerin", name „Hanna Stein", bio „Hanna begleitet die Kinder mit viel Energie und Begeisterung. Ihr Ziel ist es, jedem Kind den Spaß an Bewegung zu vermitteln und ein Umfeld zu schaffen, in dem sich alle wohlfühlen. Kontakt: 0176 66611304", skills [„Kindersport", „Spielpädagogik"]
-- TrainerCard 2: role „Deine Trainerin", name „Inken Bandow", bio „Inken bringt Kreativität und Schwung in jede Stunde. Gemeinsam mit Hanna sorgt sie dafür, dass die Kinder neue Bewegungsformen entdecken und dabei Freundschaften schließen. Kontakt: 0176 24903592", skills [„Kindersport", „Bewegungspädagogik"]
+- TrainerCard 1: role „Deine Trainerin", name „Hanna Stein", bio „Hanna begleitet die Kinder mit viel Energie und Begeisterung. Ihr Ziel ist es, jedem Kind den Spaß an Bewegung zu vermitteln und ein Umfeld zu schaffen, in dem sich alle wohlfühlen. Kontakt: [Nummer entfernt]", skills [„Kindersport", „Spielpädagogik"]
+- TrainerCard 2: role „Deine Trainerin", name „Inken Bandow", bio „Inken bringt Kreativität und Schwung in jede Stunde. Gemeinsam mit Hanna sorgt sie dafür, dass die Kinder neue Bewegungsformen entdecken und dabei Freundschaften schließen. Kontakt: [Nummer entfernt]", skills [„Kindersport", „Bewegungspädagogik"]
 
 ---
 

@@ -3,129 +3,87 @@ import SiteFooter from '@/components/shared/layout/SiteFooter'
 import SponsorBand from '@/components/shared/layout/SponsorBand'
 import AktuellesSection from '@/components/home/AktuellesSection'
 import GalerieGrid from '@/components/shared/sections/GalerieGrid'
-import ShopGrid from '@/components/shared/sections/ShopGrid'
+import Knopf from '@/components/shared/Knopf'
 import TeamIntro1 from '@/components/shared/team/TeamIntro1'
 import TeamIntro2 from '@/components/shared/team/TeamIntro2'
-import { fetchClubConfig, fetchAbteilung, fetchSponsors, fetchPublicNews } from '@/lib/api'
-import type { Trainer, GalerieItem, AbteilungProfile, TrainingSlot, NewsEintrag } from '@/lib/api'
-import type { ShopProduct } from '@/components/shared/sections/ShopGrid'
-// ─── Helpers ────────────────────────────────────────────────────────────────
+import { fetchAbteilung, fetchClubConfig, fetchPublicNews, fetchSponsors } from '@/lib/api'
+import type { Trainer } from '@/lib/api'
+import { mailHref, probetrainingHref } from '@/lib/kontakt'
+import { mitPortrait, person } from '@/lib/personen'
+import { bild, seitenMetadata } from '@/lib/seite'
+import { slotsVon, zeitText } from '@/lib/termine'
 
-function formatTrainingSlot(slot: TrainingSlot): string {
-  return `${slot.wochentag.substring(0, 2)}. · ${slot.startTime.slice(0, 5)} – ${slot.endTime.slice(0, 5)} · ${slot.ort}`
-}
+const ABTEILUNG = 'eb85b252-65c1-4824-a25b-1b285edaac03'
+const ERWACHSENE = 'd5ba7e63-9741-4e0b-91d6-e42e892d8064'
+const JUGEND = '242270a8-7893-4d29-9554-50c56477a0c0'
 
-// ─── Static content ──────────────────────────────────────────────────────────
+/** Gelten, solange im KlubHaus keine Trainingszeiten stehen. */
+const ZEIT_ERWACHSENE = ['Montags, 20:00 bis 21:30 Uhr']
+const ZEIT_JUGEND = ['Dienstags, 17:00 bis 18:20 Uhr', 'Samstags, 11:15 bis 13:15 Uhr']
 
-const products: ShopProduct[] = [
-  {
-    name: 'Allwetter-Jacke "Pro"',
-    sub: 'Deep Blue Legacy',
-    price: '79,90 €',
-    badge: 'Bestseller',
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC2V573FaaC-lVusVrI44uQ4b8GywIhs4Pv0YY4uVEcQjsfykdHlJ-3ZMSIeq3S64XdL0FCElOAV6zVUGd7s1jTe443LBiv2DLff75lhUr14QiT4FeN6Qh96s6W2wFEpZX3QhOiHyw48c3dtFldd14dli3cmS76ZXS5wW9IYsevyF1vFDiUo-YADYAW_s99PcHaRs7glmpNMEkTJiChfx1e2Rtrmh2rDCm23aZFYayg5B7mDjFyEGGbn4HVw8XEZdSK1LjID0ig-Tg',
-  },
-  {
-    name: 'Fan-Schal',
-    sub: 'Kinetic Tradition',
-    price: '14,90 €',
-    badge: null,
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB7Q0bbCYYA1o_fEJC1eE-OLtre38sf5ox-Bg7V6gWKq15a0uG4Yimd7dc7otaKOcYE1z0Re6QIyPMZxd1FIkNnJ-rAGWHi7sxUa_w9I60zy6XjW8fOVTx8WyM_UM4mdRV5MpDa2T2kQyGE7YzclOTBuk9wxzWFxW5tuSL2mzsp4Mes8pjXVEkNfJOp7gdMnGdy8xvUR_cL7c7OaLt0RL-1OdK-PWvwaS_j_G4LYcJVsjpmbKdQOss3Q0hSpHd3UyKMGhes1Ht4hLs',
-  },
-  {
-    name: 'Wintermütze Classic',
-    sub: 'Kinetic Blue / Gold',
-    price: '19,90 €',
-    badge: null,
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB_qcexn1QakqKyUiv8NnEoXBxrrrv1hwlj6hLy4s_vZRMVG85imVveu9LIO3pA9J-3--xC9TQh5Dwu8Bs4tIW-veoBLWATFFU-_h5FF3U1Z3ppoE9Fgl5K3khNTTOpEQrx7aNpcWd6rT95mZ8MkPqsejrODHpPsPPMgUYvfodbsONlxMlbH9KNxKXZxWqO32xsyPJCnd6JKAvCF9cKh2IhgoGRMEU03loYW3PDjXWCGJ56x1UUt8159dza99Z5DXkt_3rgmKeNiZo',
-  },
-  {
-    name: 'Polo-Shirt Kinetic',
-    sub: 'Premium Performance',
-    price: '34,90 €',
-    badge: null,
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDtv0I899I6DiERhzC4IisiBfNU5ZLu-IClwoxh8ARV2DAO1CCk9re4gyyv9mzxrw2wT_PwxspLBwvkUUn4wtmZbJieXKFZNaz6mWwAARsLfCl6mqwPDsCyDVWSNKxu0jXT7RR5Qbkj4WUvdpQVmclOWkOa8_zR-3ZyiZ2AkCvwnCocgrWzMe8d_3Um-Jfkc1mw0Oi3w54CvMdM61IekryK3sikL075v7rJdTdt2AIMcMnL9YPy2oUL_PCjUv4gJ9NRpaScXzgqd-8',
-  },
-]
+const NORMAN = person('Norman Eby', 'Norman hat in der Bundesliga gespielt und besitzt die C-Trainerlizenz. Montags spielt er mit, und wer fragt, bekommt Tipps zu Schlag, Laufweg und Taktik.')
+const HEIKE = person('Heike Schönharting', 'Ehemalige Nationalspielerin, dreifache Deutsche Meisterin im Einzel, A-Trainerlizenz.')
+const KARSTEN = person('Karsten Kever', 'Dienstags wird gespielt: Karsten bringt ins Match, was am Samstag geübt wurde.')
 
-// ─── Page ────────────────────────────────────────────────────────────────────
+export const metadata = seitenMetadata({
+  titel: 'Badminton', text: 'Schneller als dein Reflex. Hobbyrunde am Montagabend und Jugendtraining ab der 5. Klasse in Görsroth.',
+  bild: 'badminton-spiel', pfad: '/badminton/',
+})
 
 export default async function BadmintonPage() {
-  const config = await fetchClubConfig().catch(() => null)
-  const badmintonDept = config?.departments.find(d =>
-    d.name.toLowerCase().includes('badminton')
-  )
-
-  const abteilung: AbteilungProfile | null = badmintonDept
-    ? await fetchAbteilung(badmintonDept.id).catch(() => null)
-    : null
-
-  const sponsors = await fetchSponsors().catch(() => [])
-
-  const vereinsNews: NewsEintrag[] = await fetchPublicNews({ scope: 'verein' })
-    .then(r => r.data)
-    .catch(() => [])
-
-  const erwachseneTeam = abteilung?.mannschaften.find(m =>
-    m.name.toLowerCase().includes('erwachsene')
-  )
-  const jugendTeam = abteilung?.mannschaften.find(m =>
-    m.name.toLowerCase().includes('jugend')
-  )
-
-  const allGalerie: GalerieItem[] = [
-    ...(erwachseneTeam?.galerie ?? []),
-    ...(jugendTeam?.galerie ?? []),
-  ]
+  const [config, abteilung, sponsors, news] = await Promise.all([
+    fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', departmentId: ABTEILUNG }),
+  ])
+  const erwachsene = abteilung.mannschaften.find(m => m.id === ERWACHSENE)
+  const jugend = abteilung.mannschaften.find(m => m.id === JUGEND)
+  const zeiten = (m: typeof erwachsene, ersatz: string[]) => {
+    const slots = slotsVon(m)
+    return slots.length ? slots.map(t => zeitText(t.wochentag, t.startTime, t.endTime)) : ersatz
+  }
+  const zeitErwachsene = zeiten(erwachsene, ZEIT_ERWACHSENE)
+  const zeitJugend = zeiten(jugend, ZEIT_JUGEND)
+  const trainerJugend = jugend?.trainer.length ? jugend.trainer.map(mitPortrait) : [HEIKE, KARSTEN]
 
   return (
     <>
-      <BadmintonNav logoUrl={config?.logoWebUrl ?? config?.logoUrl} clubName={config?.shortName ?? config?.name} />
+      <BadmintonNav logoUrl={config.logoWebUrl ?? config.logoUrl} clubName={config.name} />
       <main>
-        <Hero trainingSlot={erwachseneTeam?.trainingSlots?.[0] ? formatTrainingSlot(erwachseneTeam.trainingSlots[0]) : undefined} />
-        <AktuellesSection news={vereinsNews} />
-        <div id="erwachsene">
-          <ErwachseneSection
-            leitung={erwachseneTeam?.trainer.find(t => t.isPrimary) ?? abteilung?.leitung}
-            teamFotoUrl={erwachseneTeam?.photoUrl ?? null}
-            motto={erwachseneTeam?.motto ?? null}
-          />
+        <Hero zeitErwachsene={zeitErwachsene} zeitJugend={zeitJugend} />
+        <AktuellesSection news={news.data} />
+        <div id="erwachsene" className="scroll-mt-20">
+          <ErwachseneSection leitung={NORMAN} zeiten={zeitErwachsene} />
         </div>
         <GalerieGrid
-          galerie={allGalerie}
-          sectionNum="03 — Galerie"
-          title={<>Kinetic <span className="text-outline-navy">Moments</span></>}
+          sectionNum="Galerie"
+          title={<>Aus der <span className="text-outline-navy">Halle</span></>}
           background="bg-chalk"
+          staticMain={{ src: bild('badminton-spiel') }}
+          staticSecondary={{ src: bild('badminton-kanu'), caption: 'Kanutour auf der Lahn, Sommer 2023' }}
+          einladung={{ text: 'Schläger in die Hand?', cta: { label: 'Probetraining', href: probetrainingHref('Badminton', 'badminton') } }}
         />
-        <div id="jugend">
-          <JugendSection
-            trainers={jugendTeam?.trainer ?? []}
-            teamFotoUrl={jugendTeam?.photoUrl ?? null}
-            alterVon={jugendTeam?.alterVon ?? null}
-            alterBis={jugendTeam?.alterBis ?? null}
-          />
+        <div id="jugend" className="scroll-mt-20">
+          <JugendSection trainers={trainerJugend} zeiten={zeitJugend} />
         </div>
         <EngagementSection />
-        <ShopGrid variant="md3" products={products} />
         <SponsorBand sponsors={sponsors} />
       </main>
-      <SiteFooter logoUrl={config?.logoWebUrl ?? config?.logoUrl} departmentLabel="Badminton" />
+      <SiteFooter logoUrl={config.logoWebUrl ?? config.logoUrl} departmentLabel="Badminton" />
     </>
   )
 }
 
 /* ─── Hero ─────────────────────────────────────────────────────────────────── */
 
-function Hero({ trainingSlot }: { trainingSlot?: string }) {
+function Hero({ zeitErwachsene, zeitJugend }: { zeitErwachsene: string[]; zeitJugend: string[] }) {
   return (
-    <header className="relative flex flex-col justify-end overflow-hidden bg-navy noise" style={{ height: '65vh', maxHeight: '700px', minHeight: '500px' }}>
+    <header className="relative flex flex-col justify-end overflow-hidden bg-navy noise" style={{ height: '65vh', maxHeight: '760px', minHeight: '560px' }}>
 
       <div className="absolute inset-0 z-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          alt="Badminton action – SG Hünstetten"
+          alt=""
           className="w-full h-full object-cover object-center"
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEW12x43wlBcxUzb24JqvEESnUc6M0Noxf15GlwByQy7IwAodrihrKTteKlNKqzKt1L8QfBNQzu_eyaZt-_J9qmr4hqkDEZVl38j4gjjC-Hye62QWqyfxtMGNMddgv7QnphjHmGlAEpSo1ZKd5_WRNch5seVBuDKgY2fGZipOd5PaP_W1OO4u7zXh_7LHshtmc-ihtaFLcNX3D2oneac_8t5AxafQPiUmrf7n-oWM00r3wLF1IRvYGVQDqt7UxcISZG1Leo_FlXzM"
+          src={bild('badminton-spiel')}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/20 to-transparent" />
@@ -144,34 +102,29 @@ function Hero({ trainingSlot }: { trainingSlot?: string }) {
         <div className="anim-up mb-6">
           <span className="inline-flex items-center gap-2 border border-gold/40 text-gold label-cap px-3 py-1.5 rounded-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-gold inline-block" />
-            80 Jahre Kinetic Heritage
+            Mehrzweckhalle Görsroth
           </span>
         </div>
 
         <h1 className="anim-up-2 display-giant text-chalk mb-8" style={{ fontSize: 'clamp(2.25rem, 6vw, 5rem)' }}>
-          Speed<br />
-          <span style={{ WebkitTextStroke: '2px #fde000', color: 'transparent' }}>&amp;</span>
-          <span className="text-gold"> Tradition</span>
+          Schneller<br />
+          <span className="text-gold">als dein Reflex.</span>
         </h1>
 
         <div className="anim-up-3 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 divide-x divide-white/15 mt-2">
-          <div className="py-5 pr-6 md:col-span-2">
-            <p className="label-cap text-gold mb-2">Nächstes Training</p>
-            <p className="text-chalk font-display font-semibold text-sm tracking-display">
-              {trainingSlot ?? 'Nächstes Training – Details folgen'}
-            </p>
+          <div className="py-5 pr-6">
+            <p className="label-cap text-gold mb-2">Erwachsene</p>
+            {zeitErwachsene.map(z => <p key={z} className="text-chalk font-display font-semibold text-sm tracking-display">{z}</p>)}
           </div>
-          <div className="py-5 px-6 hidden md:block">
-            <p className="label-cap text-chalk/30 mb-2">Smash Speed</p>
-            <p className="text-chalk font-display font-black text-2xl tracking-tightest">
-              400 <span className="text-sm font-normal text-chalk/40">km/h</span>
-            </p>
+          <div className="py-5 px-6 md:col-span-2">
+            <p className="label-cap text-gold mb-2">Jugend ab der 5. Klasse</p>
+            {zeitJugend.map(z => <p key={z} className="text-chalk font-display font-semibold text-sm tracking-display">{z}</p>)}
           </div>
-          <div className="py-5 pl-6 flex items-center">
-            <button className="group flex items-center gap-3 bg-gold text-navy font-display font-bold label-cap px-6 py-3 rounded-sm hover:bg-gold-dim active:scale-95 transition-all w-full justify-center md:w-auto">
-              Probetraining
-              <span className="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform">arrow_forward</span>
-            </button>
+          <div className="py-5 md:pl-6 col-span-2 md:col-span-1 flex items-center">
+            <Knopf
+              cta={{ label: 'Probetraining', href: probetrainingHref('Badminton', 'badminton') }}
+              className="bg-gold text-navy font-display font-bold label-cap px-6 py-3 rounded-sm hover:bg-gold-dim active:scale-95 transition-all w-full md:w-auto"
+            />
           </div>
         </div>
       </div>
@@ -181,22 +134,7 @@ function Hero({ trainingSlot }: { trainingSlot?: string }) {
 
 /* ─── Erwachsene ────────────────────────────────────────────────────────────── */
 
-function ErwachseneSection({
-  leitung,
-  teamFotoUrl,
-  motto,
-}: {
-  leitung?: Trainer | null
-  teamFotoUrl?: string | null
-  motto?: string | null
-}) {
-  const coach = leitung ?? {
-    vorname: 'Norman', nachname: 'Eby',
-    email: 'eby@sg-huenstetten.de',
-    bio: 'Über 20 Jahre Erfahrung im Leistungssport. Koordiniert das Training für alle Leistungsklassen.',
-    fotoUrl: null, telefon: null, id: '', isPrimary: true,
-  }
-
+function ErwachseneSection({ leitung, zeiten }: { leitung: Trainer; zeiten: string[] }) {
   return (
     <section className="bg-navy noise relative overflow-hidden">
       <div className="absolute top-0 left-0 pointer-events-none overflow-hidden w-full" style={{ zIndex: 0 }}>
@@ -211,33 +149,30 @@ function ErwachseneSection({
       <div className="max-w-screen-xl mx-auto px-6 md:px-10 py-16 relative" style={{ zIndex: 2 }}>
         <div className="flex items-end justify-between mb-6 gap-6 flex-wrap">
           <div>
-            <p className="sec-num text-chalk/40 mb-3">02 — Erwachsenen-Abteilung</p>
+            <p className="sec-num text-chalk/80 mb-3">Erwachsene</p>
             <h2 className="display-giant text-chalk" style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}>
-              Hobby &amp; <span className="text-gold">Leistung</span>
+              Montagabend. <span className="text-gold">Halle voll.</span>
             </h2>
-            {motto && <p className="label-cap text-gold/60 mt-3 tracking-label">{motto}</p>}
+            <p className="text-chalk/80 mt-4 max-w-2xl leading-relaxed">Frauen und Männer, gemischte Doppel, Hobbyniveau. Niemand schreibt eine Tabelle, trotzdem will jeder den letzten Ball haben.</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <TeamIntro1
-            trainers={[coach]}
+            trainers={[leitung]}
             theme="dark"
-            rolePrimary="Head Coach / Abteilungsleiter"
+            rolePrimary="Abteilungsleiter"
           />
           <div className="img-zoom relative rounded-lg overflow-hidden" style={{ minHeight: 320 }}>
-            {teamFotoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img alt="Erwachsenen-Team – SG Hünstetten" className="w-full h-full object-cover" src={teamFotoUrl} />
-            ) : (
-              <div className="w-full h-full bg-navy-mid" />
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="" className="absolute inset-0 w-full h-full object-cover" src={bild('badminton-ruecken')} />
             <div className="absolute inset-0 bg-gradient-to-t from-navy/90 to-transparent flex flex-col justify-end p-8">
-              <p className="label-cap text-gold mb-2">Bezirksliga · Hobbyrunde</p>
-              <h4 className="font-display font-black text-chalk text-xl tracking-display mb-5">Erfolgreich in der Liga</h4>
-              <button className="self-start bg-gold text-navy label-cap px-6 py-2.5 rounded-sm hover:bg-gold-dim active:scale-95 transition-all flex items-center gap-2">
-                Auf Warteliste setzen <span className="material-symbols-outlined text-sm">how_to_reg</span>
-              </button>
+              <p className="label-cap text-gold mb-2">{zeiten.join(' · ')}</p>
+              <h4 className="font-display font-black text-chalk text-xl tracking-display mb-5">Turnschuhe an, Schläger mit, losspielen</h4>
+              <Knopf
+                cta={{ label: 'Ich will mitspielen', href: probetrainingHref('Badminton für Erwachsene', 'badminton') }}
+                className="self-start bg-gold text-navy label-cap px-6 py-2.5 rounded-sm hover:bg-gold-dim active:scale-95 transition-all"
+              />
             </div>
           </div>
         </div>
@@ -248,58 +183,41 @@ function ErwachseneSection({
 
 /* ─── Jugend ────────────────────────────────────────────────────────────────── */
 
-function JugendSection({
-  trainers,
-  teamFotoUrl,
-  alterVon,
-  alterBis,
-}: {
-  trainers: Trainer[]
-  teamFotoUrl?: string | null
-  alterVon?: number | null
-  alterBis?: number | null
-}) {
-  const displayTrainers = trainers.length > 0 ? trainers.slice(0, 2) : []
-  const ageLabel = alterVon && alterBis ? `${alterVon}–${alterBis} Jahre` : alterVon ? `Ab ${alterVon} Jahren` : null
-
+function JugendSection({ trainers, zeiten }: { trainers: Trainer[]; zeiten: string[] }) {
   return (
     <section className="py-12 bg-mist">
       <div className="max-w-screen-xl mx-auto px-6 md:px-10">
 
         <div className="mb-6">
-          <p className="sec-num mb-3">04 — Jugend</p>
+          <p className="sec-num mb-3">Jugend ab der 5. Klasse</p>
           <div className="flex items-end gap-8 flex-wrap">
             <h2 className="display-giant text-navy" style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}>
-              Jugend-<span className="text-gold">Entwicklung</span>
+              Lernen von der <span className="text-gold" style={{ WebkitTextStroke: '1px #052856' }}>Meisterin</span>
             </h2>
-            {ageLabel && (
-              <p className="text-ink-soft/50 text-sm max-w-sm leading-relaxed mb-2 font-body">
-                {ageLabel} · altersgerechtes Training und viel Spaß an der Bewegung.
-              </p>
-            )}
+            <p className="text-ink-soft text-sm max-w-md leading-relaxed mb-2 font-body">
+              Samstags zeigt Heike Schönharting, wie es geht: Sie war dreimal Deutsche Meisterin im Einzel. Dienstags wird das Gelernte mit Karsten Kever ausgespielt.
+            </p>
           </div>
         </div>
 
         <TeamIntro2
-          trainers={displayTrainers}
+          trainers={trainers}
           theme="light"
-          rolePrimary="Jugend-Koordinatorin"
+          rolePrimary="Jugendtraining"
           className="mb-6"
         />
 
         <div className="img-zoom relative rounded-lg overflow-hidden" style={{ height: 440 }}>
-          {teamFotoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img alt="Jugend Training – SG Hünstetten" className="w-full h-full object-cover" src={teamFotoUrl} />
-          ) : (
-            <div className="w-full h-full bg-mist-mid" />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="" className="w-full h-full object-cover" src={bild('badminton-jugend-netz')} />
           <div className="absolute inset-0 bg-gradient-to-t from-navy/85 to-transparent flex flex-col justify-end p-10">
-            <h4 className="font-display font-black text-chalk text-3xl tracking-display mb-3">Pure Emotion &amp; Sport</h4>
+            <h4 className="font-display font-black text-chalk text-3xl tracking-display mb-3">Zwei Felder, viele Bälle</h4>
+            <p className="text-chalk/90 max-w-xl mb-5 leading-relaxed">{zeiten.join(' und ')}. Die Gruppe ist gut gefüllt. Schreib uns vorher kurz, dann sagen wir dir, ob gerade ein Platz frei ist, oder setzen dich auf die Warteliste.</p>
             <div className="flex items-center gap-4 flex-wrap">
-              <button className="border border-white/25 text-chalk label-cap px-6 py-2.5 rounded-sm hover:bg-white/10 transition-all">
-                Zum Probetraining
-              </button>
+              <Knopf
+                cta={{ label: 'Nach einem Platz fragen', href: probetrainingHref('Badminton für Jugendliche', 'badminton') }}
+                className="bg-gold text-navy label-cap px-6 py-2.5 rounded-sm hover:bg-gold-dim transition-all"
+              />
             </div>
           </div>
         </div>
@@ -317,28 +235,25 @@ function EngagementSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <span className="w-2 h-2 rounded-full bg-red-600 inline-block" />
-              <span className="label-cap text-red-600">Dringend gesucht</span>
+              <span className="label-cap text-ink-soft">Mitmachen</span>
             </div>
             <h2 className="font-display font-black uppercase text-navy mb-6" style={{ fontSize: 'clamp(22px, 3vw, 42px)' }}>
-              Übungsleiter<br />gesucht!
+              Zeig anderen,<br />wie es geht
             </h2>
-            <p className="text-ink-soft/50 text-sm leading-relaxed max-w-md mb-8">
-              Du liebst Badminton und arbeitest gerne mit Menschen? Auch Einsteiger ohne Lizenz willkommen – wir unterstützen dich bei der Ausbildung.
+            <p className="text-ink-soft text-sm leading-relaxed max-w-md mb-8">
+              Mehr Trainer, mehr Plätze: So einfach ist die Rechnung in der Jugend. Du spielst selbst und kannst gut mit Kindern? Eine Lizenz brauchst du zum Start nicht, die Ausbildung unterstützen wir.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button className="bg-navy text-chalk label-cap px-8 py-3 rounded-sm hover:bg-navy-mid active:scale-95 transition-all flex items-center gap-2">
-                Jetzt bewerben <span className="material-symbols-outlined text-sm">campaign</span>
-              </button>
-              <button className="border border-wire text-navy label-cap px-8 py-3 rounded-sm hover:bg-mist transition-all">
-                Infos anfordern
-              </button>
+              <Knopf
+                cta={{ label: 'Ich habe Interesse', href: mailHref('Badminton: Ich möchte als Trainer helfen', 'badminton') }}
+                className="bg-navy text-chalk label-cap px-8 py-3 rounded-sm hover:bg-navy-mid active:scale-95 transition-all"
+              />
             </div>
           </div>
           <div className="img-zoom rounded-lg overflow-hidden" style={{ aspectRatio: '16/9' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="Coaching team" className="w-full h-full object-cover"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxgrmvoOGnw_4i5EDL4rAywE3WZBKoN0w7hAikSnYhA5I1-D1lydZN9U7XJ6Fwms_833oYFoJ3ouZ8ndlF37OLREFRNTHlQsCqJry6JS2vVJ7JSu_CLq4REsbojKcbPxlSS6PrbetfvYzYjWPPKUXieNy1tWv3EWpPU1OKMn5BbPeSo_WF7sQGE0BSvnqXN9pirEsq9ui9N8KP3R9I5f9mTwlvSG8ov9EZqaFj22AIWlnO9OOeTMCFIbbg_6545jr9wF9JPJcp9nI"
+            <img alt="" className="w-full h-full object-cover"
+              src={bild('badminton-gruppe')}
             />
           </div>
         </div>

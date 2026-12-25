@@ -3,6 +3,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { fetchFundsachen } from '@/lib/api'
 import type { Fundsache } from '@/lib/api'
+import { mailHref } from '@/lib/kontakt'
+import { VEREIN } from '@/lib/verein'
 
 interface FilterOption { id: string; name: string }
 
@@ -22,11 +24,12 @@ function formatDatum(iso: string | null) {
 export default function FundgrubeClient() {
   const [fundsachen, setFundsachen] = useState<Fundsache[]>([])
   const [loading,    setLoading]    = useState(true)
+  const [ladefehler, setLadefehler] = useState(false)
 
   useEffect(() => {
     fetchFundsachen()
       .then(setFundsachen)
-      .catch(console.error)
+      .catch(() => setLadefehler(true))
       .finally(() => setLoading(false))
   }, [])
 
@@ -59,7 +62,7 @@ export default function FundgrubeClient() {
   const [claimSent, setClaimSent] = useState(false)
 
   const items = useMemo(() => {
-    let list = fundsachen.filter(f => {
+    const list = fundsachen.filter(f => {
       if (filterKat && f.kategorieName !== filterKat) return false
       if (filterOrt && f.fundortName !== filterOrt) return false
       return true
@@ -71,20 +74,35 @@ export default function FundgrubeClient() {
     })
   }, [fundsachen, filterKat, filterOrt, sortDir])
 
-  function handleVerlustSubmit(e: React.FormEvent) { e.preventDefault(); setVerlustSent(true) }
-  function handleClaimSubmit(e: React.FormEvent)   { e.preventDefault(); setClaimSent(true) }
+  /** Es gibt noch keinen Empfänger im KlubHaus: Die Angaben gehen als fertige E-Mail an den Verein. */
+  function handleVerlustSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    const f = verlustForm
+    window.location.href = mailHref('Fundgrube: Etwas verloren', undefined, [
+      f.beschreibung, '', `Art: ${f.kategorie || 'keine Angabe'}`, `Ort: ${f.fundort || 'unbekannt'}`, '', f.name, f.email,
+    ].join('\n'))
+    setVerlustSent(true)
+  }
+  function handleClaimSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!claimItem) return
+    window.location.href = mailHref(`Fundgrube: ${claimItem.beschreibung.slice(0, 80)}`, undefined, [
+      `Das gehört mir: ${claimItem.beschreibung}`, `Gefunden am ${formatDatum(claimItem.erfasstAm)}`, '', claimForm.hinweis, '', claimForm.name, claimForm.email,
+    ].join('\n'))
+    setClaimSent(true)
+  }
 
   return (
     <>
       {/* ── Hero ── */}
       <section className="bg-primary py-12 px-6">
         <div className="max-w-7xl mx-auto">
-          <span className="inline-block px-4 py-1 bg-white/10 text-white/70 rounded-full text-xs font-black uppercase tracking-widest mb-4">
-            Gefundene Gegenstände
+          <span className="inline-block px-4 py-1 bg-white/10 text-white/90 rounded-full text-xs font-black uppercase tracking-widest mb-4">
+            Liegen geblieben
           </span>
           <h1 className="font-headline text-5xl font-black text-white mb-4">Fundgrube</h1>
-          <p className="text-white/70 text-lg max-w-xl">
-            Hier findest du alle Gegenstände, die bei uns abgegeben wurden. Erkennst du etwas? Meld dich!
+          <p className="text-white/90 text-lg max-w-xl">
+            Trikot, Trinkflasche, einzelner Schuh: Das hier wurde bei uns gefunden. Gehört dir etwas davon?
           </p>
         </div>
       </section>
@@ -97,15 +115,15 @@ export default function FundgrubeClient() {
             <h2 className="font-headline font-black text-xl text-primary">Verlust melden</h2>
           </div>
           <p className="text-on-surface-variant text-sm mb-6">
-            Etwas verloren? Beschreib uns deinen Gegenstand – wir schauen ob er bei uns gelandet ist.
+            Nichts dabei? Beschreib, was du suchst, dann halten wir die Augen offen.
           </p>
 
           {verlustSent ? (
             <div className="bg-green-50 border border-green-200 rounded-2xl p-6 flex items-center gap-4 max-w-2xl">
               <span className="material-symbols-outlined text-green-600 text-3xl">check_circle</span>
               <div>
-                <p className="font-headline font-bold text-green-800">Meldung erhalten!</p>
-                <p className="text-green-700 text-sm">Wir melden uns bei dir, sobald wir etwas gefunden haben.</p>
+                <p className="font-headline font-bold text-green-800">Fast fertig</p>
+                <p className="text-green-700 text-sm">Dein Mailprogramm öffnet sich mit der fertigen Nachricht. Bitte schick sie ab. Hat sich nichts geöffnet, schreib an {VEREIN.email}.</p>
               </div>
             </div>
           ) : (
@@ -132,7 +150,7 @@ export default function FundgrubeClient() {
                       <label className="block text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-1">Typ</label>
                       <select value={verlustForm.kategorie} onChange={e => setVerlustForm(p => ({ ...p, kategorie: e.target.value }))}
                         className="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary bg-white">
-                        <option value="">— Alle —</option>
+                        <option value="">Bitte wählen</option>
                         {kategorien.map(k => <option key={k.id} value={k.id}>{k.name}</option>)}
                       </select>
                     </div>
@@ -140,7 +158,7 @@ export default function FundgrubeClient() {
                       <label className="block text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-1">Sportstätte</label>
                       <select value={verlustForm.fundort} onChange={e => setVerlustForm(p => ({ ...p, fundort: e.target.value }))}
                         className="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary bg-white">
-                        <option value="">— Unbekannt —</option>
+                        <option value="">Weiß ich nicht</option>
                         {sportstätten.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                       </select>
                     </div>
@@ -152,12 +170,12 @@ export default function FundgrubeClient() {
                   <div className="flex-1">
                     <label className="block text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-1">Beschreibung</label>
                     <textarea required rows={5} value={verlustForm.beschreibung} onChange={e => setVerlustForm(p => ({ ...p, beschreibung: e.target.value }))}
-                      className="w-full h-full min-h-[120px] border border-outline-variant rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
-                      placeholder="Beschreib den Gegenstand so genau wie möglich..." />
+                      className="w-full min-h-[120px] border border-outline-variant rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+                      placeholder="Zum Beispiel: blaue Regenjacke, Größe 140, Namensschild im Kragen" />
                   </div>
                   <button type="submit"
                     className="label-cap px-8 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors self-start">
-                    Verlust melden
+                    E-Mail öffnen
                   </button>
                 </div>
               </div>
@@ -203,8 +221,8 @@ export default function FundgrubeClient() {
         </div>
       </section>
 
-      {/* ── Item grid ── */}
-      <section className="py-12 px-6 bg-background">
+      {/* ── Fundstücke ── */}
+      <section id="fundstuecke" className="py-12 px-6 bg-background">
         <div className="max-w-7xl mx-auto">
           {loading ? (
             <div className="flex justify-center py-24">
@@ -213,8 +231,8 @@ export default function FundgrubeClient() {
           ) : items.length === 0 ? (
             <div className="text-center py-24">
               <span className="material-symbols-outlined text-6xl text-on-surface-variant/30 block mb-4">search_off</span>
-              <p className="text-on-surface-variant font-headline font-bold text-xl">Nichts gefunden</p>
-              <p className="text-on-surface-variant text-sm mt-2">Versuch andere Filter oder melde deinen Verlust oben.</p>
+              <p className="text-on-surface-variant font-headline font-bold text-xl">{ladefehler ? 'Die Fundstücke lassen sich gerade nicht laden' : 'Hier liegt gerade nichts'}</p>
+              <p className="text-on-surface-variant text-sm mt-2">{ladefehler ? 'Bitte versuch es später noch einmal.' : 'Oben kannst du uns schreiben, was dir fehlt.'}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -243,8 +261,8 @@ export default function FundgrubeClient() {
             {claimSent ? (
               <div className="text-center py-8">
                 <span className="material-symbols-outlined text-5xl text-green-500 block mb-4">check_circle</span>
-                <p className="font-headline font-black text-xl text-primary mb-2">Meldung eingegangen!</p>
-                <p className="text-on-surface-variant text-sm">Wir prüfen deine Angaben und melden uns per E-Mail.</p>
+                <p className="font-headline font-black text-xl text-primary mb-2">Fast fertig</p>
+                <p className="text-on-surface-variant text-sm">Dein Mailprogramm öffnet sich mit der fertigen Nachricht. Bitte schick sie ab. Hat sich nichts geöffnet, schreib an {VEREIN.email}.</p>
                 <button onClick={() => setClaimItem(null)}
                   className="mt-6 label-cap px-8 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
                   Schließen
@@ -254,7 +272,7 @@ export default function FundgrubeClient() {
               <>
                 <h2 className="font-headline font-black text-xl text-primary mb-1">Gehört mir!</h2>
                 <p className="text-on-surface-variant text-sm mb-6">
-                  „{claimItem.beschreibung}" — gib uns deine Kontaktdaten und einen kurzen Hinweis, warum der Gegenstand dir gehört.
+                  „{claimItem.beschreibung}“: Nenn uns ein Merkmal, das nur du kennst.
                 </p>
                 <form onSubmit={handleClaimSubmit} className="space-y-4">
                   <div>
@@ -273,11 +291,11 @@ export default function FundgrubeClient() {
                     <label className="block text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-1">Warum gehört er dir?</label>
                     <textarea required rows={3} value={claimForm.hinweis} onChange={e => setClaimForm(p => ({ ...p, hinweis: e.target.value }))}
                       className="w-full border border-outline-variant rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
-                      placeholder="z.B. Größe, Farbe, Besonderheiten..." />
+                      placeholder="Zum Beispiel Größe, Name im Etikett, ein Loch im Ärmel" />
                   </div>
                   <button type="submit"
                     className="w-full label-cap py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
-                    Anspruch melden
+                    E-Mail öffnen
                   </button>
                 </form>
               </>
@@ -330,7 +348,7 @@ function FundItem({ item, kategorieName, fundortName, onClaim }: {
         </div>
         <button onClick={onClaim}
           className="w-full label-cap py-2.5 bg-primary text-white rounded-xl hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-2">
-          <span className="material-symbols-outlined text-sm">hand_gesture</span>
+          <span className="material-symbols-outlined text-sm">back_hand</span>
           Gehört mir!
         </button>
       </div>

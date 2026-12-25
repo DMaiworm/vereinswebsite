@@ -2,29 +2,32 @@ import BaseNav from '@/components/shared/layout/BaseNav'
 import SiteFooter from '@/components/shared/layout/SiteFooter'
 import SponsorBand from '@/components/shared/layout/SponsorBand'
 import { fetchClubConfig, fetchSponsors } from '@/lib/api'
+import Knopf from '@/components/shared/Knopf'
+import { asset } from '@/lib/assetPath'
+import { portrait } from '@/lib/kurse'
+import { bild, seitenMetadata } from '@/lib/seite'
+import { BEITRAEGE, DOKUMENTE, VEREIN } from '@/lib/verein'
+
+export const metadata = seitenMetadata({
+  titel: 'Mitglied werden', text: 'Ein Beitrag, viele Sportarten. Erwachsene 10 € im Monat, Kinder und Jugendliche 7 €, Familien 16 €.',
+  bild: 'workout-spass', pfad: '/mitgliedschaft/',
+})
 
 const MITGLIEDSCHAFT_NAV = [
  { label: 'Vorteile', href: '#vorteile' },
  { label: 'Beiträge', href: '#beitraege' },
- { label: 'Anmeldung', href: '#anmeldung', active: true },
- { label: 'Downloads', href: '#downloads' },
+ { label: 'Antrag', href: '#anmeldung' },
 ]
 
-const DOWNLOADS = [
- { label: 'Mitgliedsantrag (PDF)', desc: 'Offizielles Formular für die Anmeldung auf Papier' },
- { label: 'Einverständniserklärung', desc: 'Zustimmung für Minderjährige und Datennutzung' },
- { label: 'Vereinssatzung', desc: 'Grundregeln und rechtlicher Rahmen des Vereins' },
- { label: 'Datenschutzordnung', desc: 'Informationen zum Umgang mit Ihren Daten' },
+const SCHRITTE = [
+ { zahl: '1', titel: 'Ausprobieren', text: 'Such dir etwas aus und komm zur Schnupperstunde. Dafür musst du kein Mitglied sein.' },
+ { zahl: '2', titel: 'Antrag ausfüllen', text: 'Gefällt es dir, füllst du den Antrag online aus. Bei Kindern machen das die Eltern.' },
+ { zahl: '3', titel: 'Dabei sein', text: 'Den Rest erledigt unsere Mitgliederverwaltung. Du gehst einfach weiter zum Training.' },
 ]
 
 export default async function MitgliedschaftPage() {
- let logoUrl: string | null = null
- let sponsors: Awaited<ReturnType<typeof fetchSponsors>> = []
- try {
- const config = await fetchClubConfig()
- logoUrl = config.logoWebUrl ?? config.logoUrl ?? null
- sponsors = await fetchSponsors().catch(() => [])
- } catch { /* fallback */ }
+  const [config, sponsors] = await Promise.all([fetchClubConfig(), fetchSponsors()])
+  const logoUrl = config.logoWebUrl ?? config.logoUrl
 
  return (
  <div className="bg-surface font-body text-on-surface">
@@ -40,34 +43,30 @@ export default async function MitgliedschaftPage() {
  <main className="pt-20">
 
  {/* Hero */}
- <section className="relative h-[819px] flex items-center overflow-hidden">
+ <section className="relative min-h-[600px] md:h-[720px] py-20 flex items-center overflow-hidden">
  <div className="absolute inset-0 z-0">
  {/* eslint-disable-next-line @next/next/no-img-element */}
  <img
  className="w-full h-full object-cover"
- alt="Hochdynamisches Sportfoto eines Sprinters auf einer Tartanbahn in der Abenddämmerung"
- src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAn5eHc-tdLD8FR4hafp4dUgBQHaU3ftpl7RHpEFcFR8bBzVzfsX8oGXoAoZByEwg08VOUt-KpCRM6HqfPdRWKcxtQcsTCO_rDrKX2t2zGW957xiNaHmHVGglGW_IT6CUkEJOF6p2Eq9bcb8gMOpS8wBBlx3eOX_yTkHoiXiRfuVbyIiR6uvxzSZ9NNDoWoImz1GJA9VLqqcj6geROsRVrXjbuAccP1uTlo-LEj8gwpgBSwKnWoAIMki07_qfQ7vfziQoa4v7rmyw"
+ alt=""
+ src={bild('workout-spass')}
  />
  <div className="absolute inset-0 bg-gradient-to-r from-[rgba(5,40,86,1)] via-[rgba(5,40,86,0.60)] to-transparent"></div>
  </div>
  <div className="container mx-auto px-8 relative z-10">
  <div className="max-w-4xl">
  <span className="inline-block bg-secondary-container text-on-secondary-container px-4 py-1 rounded-full font-label font-bold text-xs tracking-[0.2em] uppercase mb-6 ">
- 80 JAHRE EXZELLENZ
+ Seit {VEREIN.gruendungsjahr}
  </span>
- <h1 className="text-5xl md:text-7xl font-headline font-black text-white uppercase leading-[0.9] tracking-tight mb-8">
- Werde Teil der <br /><span className="text-secondary-container">Bewegung</span>
+ <h1 className="text-4xl sm:text-5xl md:text-7xl font-headline font-black text-white uppercase leading-[0.9] tracking-tight mb-8">
+ Ein Beitrag. <br /><span className="text-secondary-container">Viele Sportarten.</span>
  </h1>
  <p className="text-xl text-white/90 max-w-2xl mb-10 leading-relaxed font-medium">
- Werde Teil einer lebendigen Gemeinschaft, die seit über 80 Jahren Tradition und sportliche Exzellenz in Hünstetten vereint. Entdecke deine Leidenschaft.
+ Montags Badminton, mittwochs Yoga, freitags Tischtennis: Als Mitglied musst du dich nicht entscheiden.
  </p>
  <div className="flex flex-wrap gap-4">
- <button className="bg-secondary-container text-on-secondary-container px-8 py-4 rounded-xl font-headline font-bold uppercase text-lg shadow-2xl hover:translate-x-2 transition-transform">
- Mitgliedsantrag Online
- </button>
- <button className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-4 rounded-xl font-headline font-bold uppercase text-lg hover:bg-white/20 transition-all">
- Vorteile Entdecken
- </button>
+ <Knopf cta={{ label: 'Antrag online ausfüllen', href: VEREIN.antragOnline }} className="bg-secondary-container text-on-secondary-container px-8 py-4 rounded-xl font-headline font-bold text-lg shadow-2xl" />
+ <Knopf cta={{ label: 'Was es kostet', href: '#beitraege' }} className="bg-white/10 backdrop-blur-md border border-white/40 text-white px-8 py-4 rounded-xl font-headline font-bold text-lg hover:bg-white/20 transition-all" />
  </div>
  </div>
  </div>
@@ -78,8 +77,8 @@ export default async function MitgliedschaftPage() {
  <div className="container mx-auto px-8">
  <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
  <div className="max-w-2xl">
- <span className="text-primary font-label font-bold text-xs tracking-[0.3em] uppercase">Vorteile als Mitglied</span>
- <h2 className="text-4xl md:text-5xl font-headline font-black text-primary uppercase mt-4">Warum SG Hünstetten?</h2>
+ <span className="text-primary font-label font-bold text-xs tracking-[0.3em] uppercase">Deine Vorteile</span>
+ <h2 className="text-4xl md:text-5xl font-headline font-black text-primary uppercase mt-4">Warum bei uns?</h2>
  </div>
  <div className="h-1 w-32 bg-secondary-container mb-2"></div>
  </div>
@@ -88,22 +87,22 @@ export default async function MitgliedschaftPage() {
  <div className="w-16 h-16 bg-primary-container rounded-2xl flex items-center justify-center mb-6 ">
  <span className="material-symbols-outlined text-secondary-container text-3xl">groups</span>
  </div>
- <h3 className="text-2xl font-headline font-black text-primary uppercase mb-4">Gemeinschaft</h3>
- <p className="text-on-surface-variant leading-relaxed">Erlebe den Zusammenhalt in einem Verein, der Generationen verbindet und soziale Werte lebt.</p>
+ <h3 className="text-2xl font-headline font-black text-primary uppercase mb-4">Nah dran</h3>
+ <p className="text-on-surface-variant leading-relaxed">Sport im eigenen Ort. Kurze Wege, und nach dem Training kennst du die Leute, die du beim Bäcker triffst.</p>
  </div>
  <div className="bg-surface-container-lowest p-8 rounded-3xl shadow-lg border-b-8 border-secondary-container hover:-translate-y-2 transition-transform">
  <div className="w-16 h-16 bg-primary-container rounded-2xl flex items-center justify-center mb-6 ">
  <span className="material-symbols-outlined text-secondary-container text-3xl">sports_and_outdoors</span>
  </div>
- <h3 className="text-2xl font-headline font-black text-primary uppercase mb-4">Professionalität</h3>
- <p className="text-on-surface-variant leading-relaxed">Zugang zu qualifizierten Trainern und modernen Sportanlagen für alle Altersgruppen.</p>
+ <h3 className="text-2xl font-headline font-black text-primary uppercase mb-4">Gute Anlagen</h3>
+ <p className="text-on-surface-variant leading-relaxed">Der Biogrund Sportpark mit Kunstrasen, Laufbahn und Gymnastikraum, dazu die Mehrzweckhalle in Görsroth.</p>
  </div>
  <div className="bg-surface-container-lowest p-8 rounded-3xl shadow-lg border-b-8 border-primary hover:-translate-y-2 transition-transform">
  <div className="w-16 h-16 bg-primary-container rounded-2xl flex items-center justify-center mb-6 ">
  <span className="material-symbols-outlined text-secondary-container text-3xl">diversity_1</span>
  </div>
- <h3 className="text-2xl font-headline font-black text-primary uppercase mb-4">Vielfalt</h3>
- <p className="text-on-surface-variant leading-relaxed">Vom Breitensport bis zum Leistungssport – wir bieten die passende Plattform für jeden.</p>
+ <h3 className="text-2xl font-headline font-black text-primary uppercase mb-4">Für jedes Alter</h3>
+ <p className="text-on-surface-variant leading-relaxed">Die Jüngsten krabbeln, die Ältesten machen Qi-Gong. Dazwischen liegt alles, was Spaß macht.</p>
  </div>
  </div>
  </div>
@@ -115,53 +114,23 @@ export default async function MitgliedschaftPage() {
  <div className="container mx-auto px-8 relative z-10">
  <div className="text-center mb-20">
  <h2 className="text-4xl md:text-5xl font-headline font-black uppercase tracking-tight text-secondary-container">
- Mitgliedschaft &amp; Beiträge
+ So viel kostet es
  </h2>
- <p className="text-white/70 mt-4 max-w-xl mx-auto">Wählen Sie das passende Modell für Ihre individuellen Bedürfnisse.</p>
+ <p className="text-white/70 mt-4 max-w-xl mx-auto">Der Beitrag gilt für den ganzen Verein, nicht für einen einzelnen Kurs.</p>
  </div>
- <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
- {/* Standard */}
- <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-10 border border-white/10 flex flex-col items-center text-center">
- <h3 className="text-xl font-label font-bold tracking-widest uppercase mb-6">Standard</h3>
- <div className="text-5xl font-headline font-black text-secondary-container mb-4">
- 120€<span className="text-lg text-white/60 ">/Jahr</span>
+ <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+ {BEITRAEGE.map((b) => {
+ const familie = b.name === 'Familie'
+ return (
+ <div key={b.name} className={`rounded-3xl p-8 flex flex-col items-center text-center ${familie ? 'bg-white/10 border-2 border-secondary-container shadow-2xl' : 'bg-white/5 border border-white/10'}`}>
+ <h3 className="text-lg font-label font-bold uppercase mb-6">{b.name}</h3>
+ <div className="text-5xl font-headline font-black text-secondary-container mb-2">{b.euro} €</div>
+ <p className="text-white/90 font-bold mb-4">im Monat</p>
+ <p className="text-white/80 text-sm">{b.euro * 12} € im Jahr</p>
+ {b.hinweis && <p className="text-white/80 text-sm mt-4">{b.hinweis}</p>}
  </div>
- <p className="text-white/70 mb-8">Voller Zugang zu allen Sportabteilungen und Kursangeboten für Einzelpersonen.</p>
- <div className="mt-auto w-full">
- <button className="w-full py-3 rounded-xl border border-white/30 font-headline font-bold uppercase hover:bg-white/10 transition-all">
- Auswählen
- </button>
- </div>
- </div>
- {/* Familie – featured */}
- <div className="bg-white/10 backdrop-blur-2xl rounded-3xl p-10 border-2 border-secondary-container flex flex-col items-center text-center relative scale-105 shadow-2xl">
- <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-secondary-container text-on-secondary-container px-6 py-1 rounded-full font-label font-black text-[10px] uppercase tracking-[0.2em]">
- Bestseller
- </div>
- <h3 className="text-xl font-label font-bold tracking-widest uppercase mb-6">Familie</h3>
- <div className="text-5xl font-headline font-black text-secondary-container mb-4">
- 240€<span className="text-lg text-white/60 ">/Jahr</span>
- </div>
- <p className="text-white/90 mb-8">Umfassender Schutz und Training für die gesamte Familie (Eltern + Kinder).</p>
- <div className="mt-auto w-full">
- <button className="w-full py-3 rounded-xl bg-secondary-container text-on-secondary-container font-headline font-bold uppercase hover:scale-105 active:scale-95 transition-all">
- Jetzt Anmelden
- </button>
- </div>
- </div>
- {/* Förderer */}
- <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-10 border border-white/10 flex flex-col items-center text-center">
- <h3 className="text-xl font-label font-bold tracking-widest uppercase mb-6">Förderer</h3>
- <div className="text-5xl font-headline font-black text-secondary-container mb-4">
- 60€<span className="text-lg text-white/60 ">/Jahr</span>
- </div>
- <p className="text-white/70 mb-8">Unterstützen Sie die Vereinsarbeit und profitieren Sie von exklusiven Event-Einladungen.</p>
- <div className="mt-auto w-full">
- <button className="w-full py-3 rounded-xl border border-white/30 font-headline font-bold uppercase hover:bg-white/10 transition-all">
- Unterstützen
- </button>
- </div>
- </div>
+ )
+ })}
  </div>
  </div>
  </section>
@@ -174,15 +143,12 @@ export default async function MitgliedschaftPage() {
  <div className="lg:col-span-2 bg-primary rounded-3xl p-12 text-white flex flex-col justify-between overflow-hidden relative">
  <div className="relative z-10">
  <h2 className="text-4xl font-headline font-black uppercase leading-none mb-6">
- Bereit für den <span className="text-secondary-container">Start?</span>
+ Ein Formular, <span className="text-secondary-container">dann bist du drin.</span>
  </h2>
  <p className="text-xl text-white/80 max-w-md mb-8">
- Der schnellste Weg in unser Team. Füllen Sie Ihren Antrag direkt online aus – einfach, sicher und papierlos.
+ Der Antrag läuft über das DFBnet, das Portal des Deutschen Fußball-Bundes. Das gilt auch, wenn du bei uns Yoga machst.
  </p>
- <button className="bg-secondary-container text-on-secondary-container px-10 py-5 rounded-xl font-headline font-black uppercase text-xl shadow-xl hover:translate-x-4 transition-transform group">
- Jetzt Online Anmelden
- <span className="material-symbols-outlined align-middle ml-2 group-hover:translate-x-2 transition-transform">arrow_forward</span>
- </button>
+ <Knopf cta={{ label: 'Zum Mitgliedsantrag', href: VEREIN.antragOnline }} className="bg-secondary-container text-on-secondary-container px-10 py-5 rounded-xl font-headline font-black text-xl shadow-xl" />
  </div>
  <div className="absolute right-0 bottom-0 w-1/2 opacity-20 transform translate-x-10 translate-y-10">
  <span className="material-symbols-outlined text-[20rem]">edit_note</span>
@@ -190,17 +156,19 @@ export default async function MitgliedschaftPage() {
  </div>
  {/* Downloads */}
  <div id="downloads" className="bg-surface-container-lowest rounded-3xl p-8 shadow-lg">
- <h3 className="text-2xl font-headline font-black text-primary uppercase mb-8">Downloads</h3>
+ <h3 className="text-2xl font-headline font-black text-primary uppercase mb-8">Zum Nachlesen</h3>
  <div className="space-y-4">
- {DOWNLOADS.map(({ label, desc }) => (
+ {Object.values(DOKUMENTE).map(({ titel, stand, pfad }) => (
  <a
- key={label}
- className="flex items-center justify-between p-4 bg-surface hover:bg-surface-container-high rounded-xl transition-colors group"
- href="#"
+ key={pfad}
+ className="flex items-center justify-between p-4 bg-surface hover:bg-surface-container-high rounded-xl transition-colors"
+ href={asset(pfad)}
+ target="_blank"
+ rel="noopener"
  >
  <div className="flex flex-col">
- <span className="font-bold text-primary">{label}</span>
- <span className="text-xs text-on-surface-variant font-medium">{desc}</span>
+ <span className="font-bold text-primary">{titel} (PDF)</span>
+ <span className="text-xs text-on-surface-variant font-medium">{stand}</span>
  </div>
  <span className="material-symbols-outlined text-primary group-hover:translate-y-1 transition-transform">download</span>
  </a>
@@ -215,42 +183,22 @@ export default async function MitgliedschaftPage() {
  <section className="py-12 bg-surface overflow-hidden">
  <div className="container mx-auto px-8">
  <div className="text-center mb-16">
- <span className="text-primary font-label font-bold text-xs tracking-[0.3em] uppercase">Ehrenabteilung</span>
- <h2 className="text-4xl font-headline font-black text-primary uppercase mt-4">Mitgliedsjubiläen</h2>
+ <span className="text-primary font-label font-bold text-xs tracking-[0.3em] uppercase">Mitglied werden</span>
+ <h2 className="text-4xl font-headline font-black text-primary uppercase mt-4">In drei Schritten</h2>
  </div>
- <div className="flex flex-col md:flex-row gap-8 items-center justify-center">
- <div className="bg-surface-container-high p-8 rounded-3xl text-center w-full md:w-64 hover:scale-110 transition-transform shadow-lg">
- <div className="text-primary font-headline font-black text-5xl mb-2">50</div>
- <div className="text-primary font-label font-bold text-sm tracking-widest uppercase">JAHRE</div>
+ <ol className="flex flex-col md:flex-row gap-8 items-stretch justify-center">
+ {SCHRITTE.map((s, i) => {
+ const mitte = i === 1
+ return (
+ <li key={s.zahl} className={`p-8 rounded-3xl text-center w-full md:w-80 shadow-lg ${mitte ? 'bg-primary text-white md:-rotate-1' : 'bg-surface-container-high'}`}>
+ <div className={`font-headline font-black text-6xl mb-2 ${mitte ? 'text-secondary-container' : 'text-primary'}`}>{s.zahl}</div>
  <div className="mt-4 h-1 w-12 bg-secondary-container mx-auto"></div>
- <p className="mt-4 text-on-surface-variant font-bold">Goldene Ehrennadel</p>
- <div className="mt-4 space-y-1 text-xs text-on-surface-variant/70 font-medium">
- <p>Hans Müller (Januar 1974)</p>
- <p>Ingrid Bauer (April 1974)</p>
- </div>
- </div>
- <div className="bg-primary p-10 rounded-3xl text-center -rotate-2 w-full md:w-72 hover:scale-110 transition-transform shadow-2xl">
- <div className="text-secondary-container font-headline font-black text-6xl mb-2">40</div>
- <div className="text-white font-label font-bold text-sm tracking-widest uppercase">JAHRE</div>
- <div className="mt-4 h-1 w-12 bg-secondary-container mx-auto"></div>
- <p className="mt-4 text-white font-bold">Silberne Ehrennadel</p>
- <div className="mt-4 space-y-1 text-xs text-white/70 font-medium">
- <p>Petra Schmidt (März 1984)</p>
- <p>Wolfgang Klein (Juli 1984)</p>
- <p>Thomas Meyer (Oktober 1984)</p>
- </div>
- </div>
- <div className="bg-surface-container-high p-8 rounded-3xl text-center w-full md:w-64 hover:scale-110 transition-transform shadow-lg">
- <div className="text-primary font-headline font-black text-5xl mb-2">25</div>
- <div className="text-primary font-label font-bold text-sm tracking-widest uppercase">JAHRE</div>
- <div className="mt-4 h-1 w-12 bg-secondary-container mx-auto"></div>
- <p className="mt-4 text-on-surface-variant font-bold">Ehrenurkunde</p>
- <div className="mt-4 space-y-1 text-xs text-on-surface-variant/70 font-medium">
- <p>Lukas Weber (Juni 1999)</p>
- <p>Sarah Wagner (September 1999)</p>
- </div>
- </div>
- </div>
+ <h3 className="mt-4 font-headline font-bold text-xl">{s.titel}</h3>
+ <p className={`mt-3 leading-relaxed ${mitte ? 'text-white' : 'text-on-surface-variant'}`}>{s.text}</p>
+ </li>
+ )
+ })}
+ </ol>
  </div>
  </section>
 
@@ -259,20 +207,19 @@ export default async function MitgliedschaftPage() {
  <div className="container mx-auto px-8">
  <div className="flex flex-col lg:flex-row gap-16 items-center">
  <div className="lg:w-1/2">
- <h2 className="text-4xl font-headline font-black text-primary uppercase mb-8">Kontakt &amp; Verwaltung</h2>
+ <h2 className="text-4xl font-headline font-black text-primary uppercase mb-8">Noch Fragen?</h2>
  <div className="space-y-8">
  <div className="flex gap-6 items-start">
- <div className="w-12 h-12 bg-primary flex items-center justify-center rounded-xl shrink-0">
- <span className="material-symbols-outlined text-secondary-container">person</span>
- </div>
+ {/* eslint-disable-next-line @next/next/no-img-element */}
+ <img src={bild(portrait('Stefanie Specht')!)} alt="Steffi Specht" className="w-24 h-24 rounded-xl object-cover shrink-0" />
  <div>
  <h4 className="font-headline font-black text-primary uppercase text-lg">Steffi Specht</h4>
- <p className="text-on-surface-variant">Leitung Mitgliederverwaltung</p>
+ <p className="text-on-surface-variant">kümmert sich um Anträge, Änderungen und Kündigungen</p>
  <a
- className="text-primary font-bold hover:underline decoration-secondary-container decoration-4"
- href="mailto:mitgliederverwaltung@sg-huenstetten.de"
+ className="break-all text-primary font-bold hover:underline decoration-secondary-container decoration-4"
+ href={`mailto:${VEREIN.emailMitglieder}`}
  >
- mitgliederverwaltung@sg-huenstetten.de
+ {VEREIN.emailMitglieder}
  </a>
  </div>
  </div>
@@ -282,8 +229,8 @@ export default async function MitgliedschaftPage() {
  </div>
  <div>
  <h4 className="font-headline font-black text-primary uppercase text-lg">Vereinsanschrift</h4>
- <p className="text-on-surface-variant">SG Hünstetten e.V.</p>
- <p className="text-on-surface-variant">Poststrasse 1, 65510 Hünstetten – Görsroth</p>
+ <p className="text-on-surface-variant">{VEREIN.name}</p>
+ <p className="text-on-surface-variant">{VEREIN.strasse}, {VEREIN.ort}</p>
  </div>
  </div>
  </div>
@@ -292,8 +239,8 @@ export default async function MitgliedschaftPage() {
  {/* eslint-disable-next-line @next/next/no-img-element */}
  <img
  className="w-full h-full object-cover"
- alt="Luftaufnahme einer modernen Sportanlage in grüner Landschaft"
- src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtPLx1IuNGfHSvHkiS-Inpf5dmWIWSPweI0I1BonMgOGL5GvSSq41FFssbVu40NRXqD22TD6dZE6-g0OS7njKad3VcL0zk6U_caN4tVIpFMIztEX_Q3NhOfyCDWO_SoU3NDy-3D7sjJXbc1FNYHVBnBGS5dyJNEulHOUR-WSVPTauOGzSojpKPAxKiCK8lZNmCWapHAJJHxP_-_akzuJakXob_BDyW_a80dqN6oMPcKLIRG8p8Qhv7hrqW6-kEhGIjzGIfjYiBHCk"
+ alt="Das Vereinsheim im Biogrund Sportpark"
+ src={bild('sportheim')}
  />
  <div className="absolute inset-0 bg-primary/20 hover:bg-transparent transition-colors"></div>
  </div>

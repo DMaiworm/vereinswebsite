@@ -4,25 +4,6 @@ interface Props {
   sponsors?: Sponsor[]
 }
 
-const FALLBACK_GOLD: Sponsor[] = [
-  { id: 'f1', firmenname: 'BIOGRUND',  logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'gold' },
-  { id: 'f2', firmenname: 'ROSENBAUM', logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'gold' },
-  { id: 'f3', firmenname: 'AREHA',     logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'gold' },
-]
-const FALLBACK_SILBER: Sponsor[] = [
-  { id: 'f4', firmenname: 'VOLKSBANK',  logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'silber' },
-  { id: 'f5', firmenname: 'SPARKASSE',  logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'silber' },
-  { id: 'f6', firmenname: 'SPORT-ECKE', logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'silber' },
-  { id: 'f7', firmenname: 'MAIN-REHA',  logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'silber' },
-]
-const FALLBACK_BRONZE: Sponsor[] = [
-  { id: 'f8',  firmenname: 'Metzgerei Schmitt',   logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'bronze' },
-  { id: 'f9',  firmenname: 'Auto-Haus Maier',     logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'bronze' },
-  { id: 'f10', firmenname: 'Bäckerei Müller',     logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'bronze' },
-  { id: 'f11', firmenname: 'Getränke Hoffmann',   logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'bronze' },
-  { id: 'f12', firmenname: 'Apotheke Hünstetten', logoWebUrl: null, logoDruckUrl: null, websiteUrl: null, logoAlt: null, kategorie: 'bronze' },
-]
-
 function SponsorLogo({ sponsor, size }: { sponsor: Sponsor; size: 'lg' | 'md' | 'sm' }) {
   const Wrapper = sponsor.websiteUrl ? 'a' : 'div'
   const linkProps = sponsor.websiteUrl
@@ -67,35 +48,26 @@ function SponsorLogo({ sponsor, size }: { sponsor: Sponsor; size: 'lg' | 'md' | 
 }
 
 export default function UnserePartner({ sponsors = [] }: Props) {
-  let gold:   Sponsor[]
-  let silber: Sponsor[]
-  let bronze: Sponsor[]
-
-  if (sponsors.length === 0) {
-    gold   = FALLBACK_GOLD
-    silber = FALLBACK_SILBER
-    bronze = FALLBACK_BRONZE
-  } else {
-    gold   = sponsors.filter(s => s.kategorie === 'gold')
-    silber = sponsors.filter(s => s.kategorie === 'silber')
-    // bronze + partner + keine + null → alle ins Bronze-Tier
-    bronze = sponsors.filter(s => !s.kategorie || !['gold', 'silber'].includes(s.kategorie))
-  }
+  if (sponsors.length === 0) return null
+  const gold = sponsors.filter(s => s.kategorie === 'gold')
+  const silber = sponsors.filter(s => s.kategorie === 'silber')
+  // Bronze, Partner und ohne Stufe stehen zusammen.
+  const bronze = sponsors.filter(s => !s.kategorie || !['gold', 'silber'].includes(s.kategorie))
 
   return (
     <section id="partner" className="py-12 bg-surface-container">
       <div className="container mx-auto px-8">
         <div className="mb-10 text-center">
-          <h2 className="text-primary font-headline font-black uppercase text-5xl tracking-tight">Unsere Partner</h2>
+          <h2 className="text-primary font-headline font-black uppercase text-3xl md:text-5xl tracking-tight">Unsere Partner</h2>
         </div>
 
         {/* Gold */}
         {gold.length > 0 && (
           <div className="mb-12">
             <div className="flex items-center gap-4 mb-10">
-              <h3 className="text-secondary font-headline font-black uppercase text-2xl flex items-center gap-2 shrink-0">
+              <h3 className="text-primary font-headline font-black uppercase text-2xl flex items-center gap-2 shrink-0">
                 <span className="material-symbols-outlined text-secondary-container" style={{ fontVariationSettings: "'FILL' 1" }}>stars</span>
-                Gold Sponsoren
+                Gold
               </h3>
               <div className="h-px bg-secondary-container flex-grow"></div>
             </div>
@@ -113,9 +85,9 @@ export default function UnserePartner({ sponsors = [] }: Props) {
         {silber.length > 0 && (
           <div className="mb-12">
             <div className="flex items-center gap-4 mb-10">
-              <h3 className="text-outline font-headline font-black uppercase text-xl flex items-center gap-2 shrink-0">
+              <h3 className="text-on-surface-variant font-headline font-black uppercase text-xl flex items-center gap-2 shrink-0">
                 <span className="material-symbols-outlined text-outline" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
-                Silber Sponsoren
+                Silber
               </h3>
               <div className="h-px bg-outline-variant flex-grow"></div>
             </div>
@@ -133,10 +105,10 @@ export default function UnserePartner({ sponsors = [] }: Props) {
         {bronze.length > 0 && (
           <div>
             <div className="flex items-center gap-4 mb-10">
-              <h3 className="text-outline/70 font-headline font-bold uppercase text-lg shrink-0">Bronze &amp; Lokale Partner</h3>
+              <h3 className="text-on-surface-variant font-headline font-bold uppercase text-lg shrink-0">Bronze und weitere Partner</h3>
               <div className="h-px bg-outline-variant/50 flex-grow"></div>
             </div>
-            <div className="flex flex-wrap justify-center gap-x-12 gap-y-8 opacity-60">
+            <div className="flex flex-wrap justify-center gap-x-12 gap-y-8">
               {bronze.map(s => <SponsorLogo key={s.id} sponsor={s} size="sm" />)}
             </div>
           </div>

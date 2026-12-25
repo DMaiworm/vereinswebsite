@@ -29,3 +29,22 @@ export const DOKUMENTE = {
   datenschutzordnung: { titel: 'Datenschutzordnung', stand: 'Stand Februar 2023', pfad: '/dokumente/datenschutzordnung-2023.pdf' },
   beitraege: { titel: 'Mitgliedsbeiträge', stand: 'Übersicht des Vereins', pfad: '/dokumente/mitgliedsbeitraege.pdf' },
 } as const
+
+/**
+ * Vorstand und Abteilungsleitungen (Stand 25.12.2026). Im KlubHaus sind noch nicht alle erfasst;
+ * sobald sie es sind, kann diese Liste entfallen und die Seite liest nur noch `public-vorstand`.
+ */
+export const VORSTAND = [
+  { name: 'Daniel Maiworm', amt: '1. Vorsitzender' },
+  { name: 'Armin Faust', amt: '2. Vorsitzender' },
+  { name: 'Rainer Frankenbach', amt: 'Hauptkassierer' },
+  { name: 'Sven Theelen', amt: 'Schriftführer' },
+  { name: 'Till Kehrein', amt: 'Öffentlichkeitsarbeit' },
+] as const
+
+export const ABTEILUNGSLEITUNG = [
+  { name: 'Norman Eby', amt: 'Badminton' },
+  { name: 'Hans Jung', amt: 'Fußball' },
+  { name: 'Thorge Loh', amt: 'Leichtathletik' },
+  { name: 'Michael Larisch', amt: 'Tischtennis' },
+] as const

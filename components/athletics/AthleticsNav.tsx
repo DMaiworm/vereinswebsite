@@ -4,10 +4,8 @@ import BaseNav from '@/components/shared/layout/BaseNav'
 import type { NavItem } from '@/components/shared/layout/BaseNav'
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'KiLa Kids', href: '#kila', active: true },
+  { label: 'Kinder und Jugend', href: '#kila', active: true },
   { label: 'Lauftreff & Early Birds', href: '#lauftreff' },
-  { label: 'News', href: '#news' },
-  { label: 'Fan-Shop', href: '#shop' },
 ]
 
 interface AthleticsNavProps {

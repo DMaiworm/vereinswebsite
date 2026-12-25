@@ -1,9 +1,3 @@
-import type { Metadata } from 'next'
-
-export const metadata: Metadata = {
-  title: 'Chronik | SG Hünstetten',
-}
-
 const CSS = `
   .timeline-line::before {
     content: '';

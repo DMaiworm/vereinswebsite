@@ -2,8 +2,8 @@
 
 /* ─── Club-Branding CSS-Variablen (werden per layout.tsx gesetzt) ─────────── */
 :root {
-  --club-primary:   #003399;
-  --club-secondary: #FFD700;
+  --club-primary:   #052856;
+  --club-secondary: #fde000;
 }
 
 /* ─── Tailwind v4: Custom Farben aus Club-Variablen ─────────────────────── */
@@ -37,7 +37,8 @@
 /* ─── Base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   background: var(--color-background);
@@ -84,7 +85,19 @@ body {
 /* ─── Material Symbols ────────────────────────────────────────────────────── */
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  font-family: 'Material Symbols Outlined';
+  font-family: var(--font-symbole);
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
   vertical-align: middle;
 }
 .fill-icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
@@ -167,7 +180,7 @@ img.broken {
   --color-secondary-fixed:             #ffe324;
   --color-secondary-fixed-dim:         #e1c700;
   --color-on-secondary:                #ffffff;
-  --color-on-secondary-container:      #706300;
+  --color-on-secondary-container:      #052856;
   --color-on-secondary-fixed:          #211c00;
   --color-on-secondary-fixed-variant:  #514700;
   --color-tertiary:                    #182b39;

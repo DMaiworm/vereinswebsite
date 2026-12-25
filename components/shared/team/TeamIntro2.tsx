@@ -35,17 +35,21 @@ export default function TeamIntro2({
                 isDark ? 'bg-navy-mid' : 'bg-mist-mid'
               }`}
             >
-              {t.fotoUrl && (
+              {t.fotoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   alt={`${t.vorname} ${t.nachname}`}
                   className="w-full h-full object-cover object-top"
                   src={t.fotoUrl}
                 />
-              )}
+) : (
+<span className="w-full h-full flex items-center justify-center" aria-hidden="true">
+<span className="material-symbols-outlined text-navy/40 text-5xl">person</span>
+</span>
+)}
             </div>
             <div>
-              <p className="label-cap text-gold mb-1.5">{role}</p>
+              <p className={`label-cap ${isDark ? 'text-gold' : 'text-ink-soft'} mb-1.5`}>{role}</p>
               <h3
                 className={`font-display font-black text-xl tracking-display mb-2 ${
                   isDark ? 'text-chalk' : 'text-navy'

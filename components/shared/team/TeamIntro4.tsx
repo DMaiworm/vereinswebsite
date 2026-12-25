@@ -26,20 +26,24 @@ export default function TeamIntro4({
         return (
           <div key={t.id} className="group cursor-default">
             <div
-              className={`img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-4 grayscale hover:grayscale-0 transition-all duration-700 ${
+              className={`img-zoom aspect-[3/4] rounded-lg overflow-hidden mb-4 ${
                 isDark ? 'bg-navy-mid' : 'bg-mist-mid'
               }`}
             >
-              {t.fotoUrl && (
+              {t.fotoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   alt={`${t.vorname} ${t.nachname}`}
                   className="w-full h-full object-cover object-top"
                   src={t.fotoUrl}
                 />
-              )}
+) : (
+<span className="w-full h-full flex items-center justify-center" aria-hidden="true">
+<span className="material-symbols-outlined text-navy/40 text-5xl">person</span>
+</span>
+)}
             </div>
-            <p className="label-cap text-gold mb-1">{role}</p>
+            <p className={`label-cap ${isDark ? 'text-gold' : 'text-ink-soft'} mb-1`}>{role}</p>
             <h4
               className={`font-display font-black text-lg tracking-display ${
                 isDark ? 'text-chalk' : 'text-navy'
@@ -62,14 +66,14 @@ export default function TeamIntro4({
       })}
 
       {showRecruitingSlot && (
-        <div className="border border-dashed border-navy/20 rounded-lg aspect-[3/4] flex flex-col items-center justify-center text-center p-6 hover:bg-mist-mid transition-colors cursor-pointer group mb-4">
+        <div className="border border-dashed border-navy/20 rounded-lg aspect-[3/4] flex flex-col items-center justify-center text-center p-6 hover:bg-mist-mid transition-colors mb-4">
           <div className="w-14 h-14 rounded-full bg-navy/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
             <span className="material-symbols-outlined text-navy text-3xl">add_circle</span>
           </div>
           <p className="font-display font-black text-navy text-base tracking-display leading-tight mb-1">
             Werde Teil<br />des Teams
           </p>
-          <p className="label-cap text-navy/40 mt-2">Wir suchen Trainer</p>
+          <p className="label-cap text-navy/70 mt-2">Wir suchen Trainer</p>
         </div>
       )}
     </div>
