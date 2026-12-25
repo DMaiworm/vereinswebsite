@@ -1,6 +1,6 @@
 import KursSeite, { kursMetadata } from '@/components/shared/KursSeite'
 
-export const metadata = kursMetadata('yoga')
+export const generateMetadata = () => kursMetadata('yoga')
 
 export default function YogaPage() {
   return <KursSeite slug="yoga" />

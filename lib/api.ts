@@ -132,6 +132,8 @@ export interface TrainingSlot {
   startTime: string;
   endTime: string;
   ort: string;
+  /** Wer zu dieser Zeit kommt, zum Beispiel eine Altersgruppe. */
+  gruppe?: string | null;
 }
 
 export interface Trainer {
@@ -143,6 +145,8 @@ export interface Trainer {
   bio: string | null;
   fotoUrl: string | null;
   isPrimary: boolean;
+  rolle?: string | null;
+  themen?: string[];
   lizenzen?: string[];
   erfolge?: string[];
 }
@@ -192,7 +196,24 @@ export interface Mannschaft {
   galerie?: GalerieItem[];
 }
 
-export interface TeamProfile {
+/** Gepflegte Texte einer Kurs- oder Mannschaftsseite (Contract v1.7). */
+export interface TeamSeite {
+  badge: string | null;
+  kurztext: string | null;
+  heroCta: { primaer: string | null; sekundaer: string | null };
+  zeitraum: string | null;
+  beschreibungTitel: string | null;
+  punkte: string[];
+  schwerpunkteTitel: string | null;
+  schwerpunkte: { titel: string; text: string | null; icon: string | null }[];
+  mitbringsel: string | null;
+  mitbringselIcon: string | null;
+  kursort: string | null;
+  ablauf: { text: string | null; zitat: string | null; tipp: string | null };
+  schluss: { titel: string | null; text: string | null };
+}
+
+export interface TeamProfile extends TeamSeite {
   id: string;
   slug?: string;
   name: string;
@@ -315,7 +336,7 @@ export async function fetchAbteilung(departmentId: string): Promise<AbteilungPro
   return abteilung;
 }
 
-/** Mannschafts-Profil (`?id=<teamId>`). */
+/** Mannschafts-Profil (`?id=<slug>`). */
 export async function fetchTeam(teamId: string): Promise<TeamProfile> {
   const team = await getObject<TeamProfile>('public-team', { id: teamId });
   if (!team) throw new Error(`public-team: ${teamId} nicht gefunden`);
