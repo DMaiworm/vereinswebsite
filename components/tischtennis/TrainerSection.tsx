@@ -21,11 +21,11 @@ export default function TrainerSection() {
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-4 mb-4">
               <h2 className="text-3xl font-headline font-black text-primary uppercase">Michael Larisch</h2>
-              <span className="bg-primary-container text-primary-fixed px-3 py-1 rounded text-xs font-bold tracking-wider uppercase">Abteilungsleiter</span>
+              <span className="bg-primary-container text-primary-fixed px-3 py-1 rounded text-xs font-bold tracking-wider uppercase">Trainer</span>
             </div>
             <h3 className="text-xl font-bold text-on-surface mb-6 leading-tight">Dein Ansprechpartner <span className="text-primary/70">für den ersten Freitag.</span></h3>
             <p className="text-on-surface-variant leading-relaxed mb-8 max-w-2xl font-medium">
-              Michael kümmert sich um die Abteilung und freitags darum, dass jeder jemanden zum Spielen findet. Meld dich kurz bei Michael, dann bist du beim ersten Mal nicht allein.
+              Michael kümmert sich freitags darum, dass jeder jemanden zum Spielen findet. Meld dich kurz bei Michael, dann bist du beim ersten Mal nicht allein.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
               {PUNKTE.map((item) => (

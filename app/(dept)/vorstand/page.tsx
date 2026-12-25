@@ -1,12 +1,10 @@
 import BaseNav from '@/components/shared/layout/BaseNav'
 import SiteFooter from '@/components/shared/layout/SiteFooter'
 import SponsorBand from '@/components/shared/layout/SponsorBand'
-import { fetchClubConfig, fetchSponsors } from '@/lib/api'
+import { fetchClubConfig, fetchSponsors, fetchVorstand } from '@/lib/api'
 import Knopf from '@/components/shared/Knopf'
 import { mailHref } from '@/lib/kontakt'
-import { portrait } from '@/lib/kurse'
 import { bild, seitenMetadata } from '@/lib/seite'
-import { ABTEILUNGSLEITUNG, VORSTAND } from '@/lib/verein'
 
 export const metadata = seitenMetadata({
   titel: 'Vorstand', text: 'Die Menschen, die den Laden am Laufen halten: Vorstand und Abteilungsleitungen der SG Hünstetten.', bild: 'sportheim', pfad: '/vorstand/',
@@ -26,11 +24,8 @@ function getInitials(name: string): string {
 }
 
 export default async function VorstandPage() {
- const [config, sponsors] = await Promise.all([fetchClubConfig(), fetchSponsors()])
+ const [config, sponsors, { vorstand, abteilungsleiter }] = await Promise.all([fetchClubConfig(), fetchSponsors(), fetchVorstand()])
  const logoUrl = config.logoWebUrl ?? config.logoUrl
- const karte = (p: { name: string; amt: string }) => ({ ...p, foto: portrait(p.name) })
- const vorstand = VORSTAND.map(karte)
- const abteilungsleiter = ABTEILUNGSLEITUNG.map(karte)
 
  return (
  <div className="bg-surface text-on-surface font-body">
@@ -80,19 +75,19 @@ export default async function VorstandPage() {
            <div className="h-2 w-32 bg-secondary-container mt-4"></div>
          </div>
          <p className="font-body text-on-surface-variant max-w-md">
-           Fünf Personen, ein Postfach: Unter vorstand@sg-huenstetten.de erreichst du alle zusammen.
+           Ein Postfach für alle: Unter vorstand@sg-huenstetten.de erreichst du den ganzen Vorstand.
          </p>
        </div>
        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8">
          {vorstand.map((person) => (
-           <div key={person.name} className="group">
+           <div key={person.id} className="group">
              <div className="relative rounded-3xl overflow-hidden shadow-lg mb-4 aspect-[4/5] bg-surface-container flex items-center justify-center">
-               {person.foto ? (
+               {person.fotoUrl ? (
                  /* eslint-disable-next-line @next/next/no-img-element */
                  <img
                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                    alt={person.name}
-                   src={bild(person.foto)}
+                   src={person.fotoUrl}
                  />
                ) : (
                  <span className="font-headline font-black text-5xl text-primary/70">
@@ -101,7 +96,7 @@ export default async function VorstandPage() {
                )}
              </div>
              <h3 className="font-headline font-bold text-xl text-primary">{person.name}</h3>
-             <p className="font-label text-xs font-bold uppercase text-on-surface-variant">{person.amt}</p>
+             <p className="font-label text-xs font-bold uppercase text-on-surface-variant">{person.bezeichnung}</p>
            </div>
          ))}
        </div>
@@ -117,12 +112,12 @@ export default async function VorstandPage() {
        </div>
        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10">
          {abteilungsleiter.map((person) => (
-           <div key={person.name} className="bg-white p-6 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 border border-outline-variant/10 group">
+           <div key={person.id} className="bg-white p-6 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 border border-outline-variant/10 group">
              <div className="w-24 h-24 bg-primary-container rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform overflow-hidden">
-               {person.foto ? (
+               {person.fotoUrl ? (
                  /* eslint-disable-next-line @next/next/no-img-element */
                  <img
-                   src={bild(person.foto)}
+                   src={person.fotoUrl}
                    alt={person.name}
                    className="w-full h-full object-cover"
                  />
@@ -134,7 +129,7 @@ export default async function VorstandPage() {
              </div>
              <h3 className="font-headline font-bold text-lg text-primary mb-1">{person.name}</h3>
              <p className="font-label text-xs font-bold text-on-surface-variant">
-               {person.amt}
+               {person.bezeichnung}
              </p>
            </div>
          ))}

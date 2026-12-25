@@ -234,6 +234,8 @@ export interface VorstandEintrag {
   fotoUrl: string | null;
   email: string | null;
   abteilung: string | null;
+  /** Vertritt den Verein laut Impressum. */
+  vertretungsberechtigt: boolean;
 }
 
 export interface VorstandResponse {
@@ -327,10 +329,11 @@ export async function fetchTrainers(departmentId?: string): Promise<Trainer[]> {
   return data;
 }
 
-/** Vorstand & Abteilungsleiter (`?club=<slug>`). */
+/** Vorstand & Abteilungsleiter (`?club=<slug>`). Ohne Vorstand bricht der Bau ab, damit nie eine leere Seite online geht. */
 export async function fetchVorstand(): Promise<VorstandResponse> {
   const vorstand = await getObject<VorstandResponse>('public-vorstand', { club: CLUB_SLUG });
-  return vorstand ?? { vorstand: [], abteilungsleiter: [] };
+  if (!vorstand?.vorstand.length) throw new Error('public-vorstand: kein Vorstand gepflegt');
+  return vorstand;
 }
 
 /** Vereinsgeschichte (`?club=<slug>`). */

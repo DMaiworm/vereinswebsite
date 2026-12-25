@@ -134,7 +134,7 @@ export const KURSE: Kurs[] = [
       ],
       tipp: 'Einfach mal reinschnuppern. Hallenschuhe einpacken und mitmachen.',
     },
-    leitung: [{ name: 'Michael Larisch', text: 'Michael leitet ManFit und die Tischtennisabteilung. Bei ihm wird ordentlich trainiert und viel gelacht.', themen: ['Funktionsgymnastik', 'Kraft', 'Dehnen'] }],
+    leitung: [{ name: 'Michael Larisch', text: 'Michael leitet ManFit. Hier wird ordentlich trainiert und viel gelacht.', themen: ['Funktionsgymnastik', 'Kraft', 'Dehnen'] }],
     schluss: { titel: 'Runter vom Sofa, rein in die Halle.', text: 'Mach eine Stunde mit und lern die Truppe kennen.' },
     bilder: { hero: 'manfit', mitte: 'manfit-gruppe', ablauf: 'stabile-mitte' },
   },

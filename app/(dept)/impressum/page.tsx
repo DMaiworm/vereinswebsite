@@ -1,10 +1,10 @@
 import BaseNav from '@/components/shared/layout/BaseNav'
 import SiteFooter from '@/components/shared/layout/SiteFooter'
 import SponsorBand from '@/components/shared/layout/SponsorBand'
-import { fetchClubConfig, fetchSponsors } from '@/lib/api'
+import { fetchClubConfig, fetchSponsors, fetchVorstand } from '@/lib/api'
 import { asset } from '@/lib/assetPath'
 import { bild, seitenMetadata } from '@/lib/seite'
-import { DOKUMENTE, VEREIN, VORSTAND } from '@/lib/verein'
+import { DOKUMENTE, VEREIN } from '@/lib/verein'
 
 export const metadata = seitenMetadata({
   titel: 'Impressum und Datenschutz', text: 'Anbieter, Vertretung, Vereinsregister und Datenschutz der SG Hünstetten.', bild: 'sportheim', pfad: '/impressum/',
@@ -28,7 +28,9 @@ const IMPRESSUM_NAV = [
 ]
 
 export default async function ImpressumPage() {
-  const [config, sponsors] = await Promise.all([fetchClubConfig(), fetchSponsors()])
+  const [config, sponsors, { vorstand }] = await Promise.all([fetchClubConfig(), fetchSponsors(), fetchVorstand()])
+  const vertretung = vorstand.filter(v => v.vertretungsberechtigt)
+  if (!vertretung.length) throw new Error('Impressum: Im KlubHaus ist kein Amt als vertretungsberechtigt eingetragen')
   const logoUrl = config.logoWebUrl ?? config.logoUrl
 
  return (
@@ -102,7 +104,7 @@ export default async function ImpressumPage() {
  <h2 className="text-3xl font-headline font-black text-yellow-400 mb-6 uppercase tracking-tight">Vertretung</h2>
  <p className="mb-6 text-white leading-relaxed">Vorstand im Sinne des § 26 BGB, jeweils zwei gemeinsam:</p>
  <ul className="space-y-3 mb-8">
- {VORSTAND.slice(0, 3).map(({ name, amt }) => <li key={name}><strong>{name}</strong>, {amt}</li>)}
+ {vertretung.map(({ id, name, bezeichnung }) => <li key={id}><strong>{name}</strong>, {bezeichnung}</li>)}
  </ul>
  <p className="text-white leading-relaxed">Verantwortlich für den Inhalt: Daniel Maiworm, Anschrift wie oben.</p>
  </div>
