@@ -55,6 +55,19 @@ for (const ordner of ['app', 'components', 'lib']) {
     if (/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(readFileSync(datei, 'utf8'))) funde.push(`${datei}: Datenbank-Kennung im Quelltext`)
   }
 }
+// S-1392/AC-4: Zeiten und Leitungen pflegt das KlubHaus. Namen ohne Konto stehen bis dahin nur in der Übergangsliste.
+const UEBERGANG = join('lib', 'leitungOhneKonto.ts')
+const NAMEN = [...readFileSync(UEBERGANG, 'utf8').matchAll(/name: '([^']+)'/g)].flatMap(([, n]) => n.split(' und '))
+for (const ordner of ['app', 'components', 'lib']) {
+  for (const datei of alle(ordner)) {
+    if (datei === UEBERGANG) continue
+    const text = readFileSync(datei, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    if (/\d{1,2}:\d{2} (bis|Uhr)/.test(text)) funde.push(`${datei}: Uhrzeit im Quelltext`)
+    // Mitgliederverwaltung ist ein Amt, die Chronik nennt ihre Quelle: beides keine Gruppenleitung.
+    if (/mitgliedschaft|geschichte/.test(datei)) continue
+    for (const name of NAMEN) if (text.includes(name)) funde.push(`${datei}: ${name} im Quelltext`)
+  }
+}
 if (seiten === 0) funde.push(`Keine Seiten in ${WURZEL}`)
 if (funde.length > 0) { console.error([...new Set(funde)].join('\n')); process.exit(1) }
 console.log(`Export geprüft: ${seiten} Seiten, keine Platzhalter, keine toten Links.`)

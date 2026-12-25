@@ -255,7 +255,9 @@ export interface AbteilungProfile {
   usps: { titel: string; text: string; icon: string | null }[];
   kurse: { titel: string | null; text: string | null; planText: string | null; hinweisTitel: string | null; hinweisText: string | null; hinweisKnopf: string | null };
   praevention: { titel: string | null; zitat: string | null; text: string | null; vorteile: string[]; fotoUrl: string | null } | null;
+  mitmachen: { titel: string | null; text: string | null };
   schluss: { titel: string | null; text: string | null; knopfPrimaer: string | null; knopfSekundaer: string | null };
+  og: { title: string; description: string | null; imageUrl: string | null };
   leitung: Trainer | null;
   trainer: Trainer[];
   mannschaften: Mannschaft[];

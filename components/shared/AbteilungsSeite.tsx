@@ -13,20 +13,17 @@ import { fetchAbteilung, fetchClubConfig, fetchSponsors, type Mannschaft } from 
 import { leitungVon } from '@/lib/kursansicht'
 import { probetrainingHref } from '@/lib/kontakt'
 import { ABTEILUNGSNAME, seitenMetadata, type KursAbteilung } from '@/lib/seite'
+import { ueberschriftTeile } from '@/lib/ueberschrift'
 import { ortOder, sortierungVon, slotsVon, zeitText } from '@/lib/termine'
 
 const absaetze = (text: string | null | undefined) => (text ?? '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)
 
-/** Gelb hinterlegt wird der Teil nach dem ersten Komma, ohne Komma die letzten beiden Wörter. */
-function ueberschriftTeile(titel: string): [string, string] {
-  const komma = titel.indexOf(', ')
-  const schnitt = komma > 0 ? komma + 1 : titel.split(' ').slice(0, -2).join(' ').length
-  return [titel.slice(0, schnitt), titel.slice(schnitt).trim()]
-}
-
-export async function abteilungMetadata(slug: KursAbteilung): Promise<Metadata> {
+export async function abteilungMetadata(slug: string, titel?: string, pfad = `/${slug}/`): Promise<Metadata> {
   const a = await fetchAbteilung(slug)
-  return seitenMetadata({ titel: a.name, text: [a.tagline, a.kurztext].filter(Boolean).join(' '), bild: a.heroImageUrl ?? '', pfad: `/${slug}/` })
+  // Ohne eigenen Suchmaschinentext liefert die API den Kurztext; dann gehört der Leitsatz davor.
+  const eigener = a.og.description !== a.kurztext ? a.og.description : null
+  const text = eigener ?? [a.tagline, a.kurztext].filter(Boolean).join(' ')
+  return seitenMetadata({ titel: titel ?? a.name, text, bild: a.heroImageUrl ?? '', pfad })
 }
 
 function planzeilen(kurs: Mannschaft): KursplanZeile[] {

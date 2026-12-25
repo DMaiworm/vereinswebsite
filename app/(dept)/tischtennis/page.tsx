@@ -5,11 +5,13 @@ import GalerieSnapshots from '@/components/shared/sections/GalerieSnapshots'
 import TrainerCta from '@/components/shared/sections/TrainerCta'
 import AktuellesSection from '@/components/home/AktuellesSection'
 import Knopf from '@/components/shared/Knopf'
+import { abteilungMetadata } from '@/components/shared/AbteilungsSeite'
 import TrainerSection from '@/components/tischtennis/TrainerSection'
 import { fetchAbteilung, fetchClubConfig, fetchPublicNews, fetchSponsors } from '@/lib/api'
 import { mailHref, probetrainingHref } from '@/lib/kontakt'
-import { bild, seitenMetadata } from '@/lib/seite'
-import { slotsVon, zeitText } from '@/lib/termine'
+import { trainerVon } from '@/lib/personen'
+import { zeitenVon } from '@/lib/termine'
+import { ueberschriftTeile } from '@/lib/ueberschrift'
 
 const ABTEILUNG = 'tischtennis'
 
@@ -19,18 +21,18 @@ const TT_NAV = [
   { label: 'Galerie',         href: '#galerie' },
 ]
 
-export const metadata = seitenMetadata({
-  titel: 'Tischtennis', text: 'Freitagabend, bis zu fünf Platten, kein Ligastress. Schläger und Bälle kannst du bei uns leihen.',
-  bild: 'tischtennis-spiel', pfad: '/tischtennis/',
-})
+export const generateMetadata = () => abteilungMetadata(ABTEILUNG)
 
 export default async function TischtennisPage() {
   const [config, abteilung, sponsors, news] = await Promise.all([
     fetchClubConfig(), fetchAbteilung(ABTEILUNG), fetchSponsors(), fetchPublicNews({ scope: 'abteilung', department: ABTEILUNG }),
   ])
   const logoSrc = config.logoWebUrl ?? config.logoUrl
-  const slots = abteilung.mannschaften.flatMap(m => slotsVon(m))
-  const zeit = slots.length ? slots.map(t => zeitText(t.wochentag, t.startTime, t.endTime)).join(' · ') : 'Freitags, 20:00 bis 22:00 Uhr'
+  const runde = abteilung.mannschaften[0]
+  const zeit = zeitenVon(runde).join(' · ')
+  const [titel, betont] = ueberschriftTeile(abteilung.tagline ?? abteilung.name)
+  const [aufruf, frage] = ueberschriftTeile(abteilung.mitmachen.titel ?? '')
+  const fotos = (runde?.galerie ?? []).filter(g => g.fotoUrl).map(g => ({ src: g.fotoUrl!, alt: g.fotoAlt ?? '' }))
   const schnuppern = probetrainingHref('Tischtennis', 'tischtennis')
 
   return (
@@ -44,18 +46,18 @@ export default async function TischtennisPage() {
         <header className="relative h-[65vh] min-h-[720px] flex items-center overflow-hidden">
           <div className="absolute inset-0 z-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" className="w-full h-full object-cover object-center scale-105" src={bild('tischtennis-spiel')} />
+            <img alt={abteilung.heroImageAlt ?? ''} className="w-full h-full object-cover object-center scale-105" src={abteilung.heroImageUrl ?? ''} />
             <div className="absolute inset-0 bg-gradient-to-r from-[rgba(5,40,86,0.92)] via-[rgba(5,40,86,0.45)] to-transparent" />
           </div>
           <div className="relative z-10 max-w-[1440px] mx-auto px-8 w-full">
             <div className="max-w-3xl">
               <span className="inline-block bg-secondary-container text-on-secondary-container px-4 py-1 rounded-full text-sm font-bold tracking-widest uppercase mb-6">{zeit}</span>
               <h1 className="font-headline font-black text-white leading-[0.9] tracking-tighter mb-8 drop-shadow-2xl" style={{ fontSize: 'clamp(2.25rem, 6vw, 5rem)' }}>
-                Erst Topspin, <br /> <span className="text-secondary-container">dann Feierabend.</span>
+                {titel} <br /> <span className="text-secondary-container">{betont}</span>
               </h1>
-              <p className="text-xl text-white max-w-xl leading-relaxed">Eine Halle, bis zu fünf Platten und Leute, die das Wochenende mit ein paar schnellen Ballwechseln beginnen.</p>
+              <p className="text-xl text-white max-w-xl leading-relaxed">{abteilung.kurztext}</p>
               <Knopf
-                cta={{ label: 'Zur Schnupperstunde', href: schnuppern }}
+                cta={{ label: abteilung.heroCta.primaer ?? 'Probetraining', href: schnuppern }}
                 className="mt-10 bg-secondary-container text-on-secondary-container px-10 py-5 rounded-xl font-headline font-extrabold text-xl shadow-2xl hover:translate-y-[-4px] transition-all"
               />
             </div>
@@ -64,7 +66,7 @@ export default async function TischtennisPage() {
 
         <AktuellesSection news={news.data} />
 
-        <TrainerSection />
+        <TrainerSection trainer={trainerVon(runde?.slug ?? '', runde?.trainer)[0]} punkte={runde?.punkte ?? []} />
 
         {/* Hobbyrunde */}
         <section id="hobbyrunde" className="scroll-mt-20 py-12 bg-primary text-white relative overflow-hidden">
@@ -72,39 +74,33 @@ export default async function TischtennisPage() {
           <div className="max-w-[1440px] mx-auto px-8 relative z-10">
             <div className="flex flex-col md:flex-row justify-between items-end mb-6 gap-8">
               <div>
-                <h2 className="font-headline font-black leading-none mb-4 text-white uppercase tracking-tighter" style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}>Die Hobbyrunde</h2>
-                <p className="text-xl text-white opacity-90 font-medium max-w-xl">Einzel oder Doppel, mit Zählen oder ohne. Wer lange nicht gespielt hat, ist nach zehn Minuten wieder drin.</p>
+                <h2 className="font-headline font-black leading-none mb-4 text-white uppercase tracking-tighter" style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}>{runde?.beschreibungTitel ?? runde?.name}</h2>
+                <p className="text-xl text-white opacity-90 font-medium max-w-xl">{runde?.kurztext}</p>
               </div>
               <p className="text-2xl md:text-4xl font-headline font-black text-secondary-container md:text-right">{zeit}</p>
             </div>
             <div className="relative rounded-[3rem] overflow-hidden group shadow-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt="" className="w-full aspect-[4/5] sm:aspect-[21/9] object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-1000" src={bild('tischtennis-gruppe')} />
+              <img alt={runde?.photoAlt ?? ''} className="w-full aspect-[4/5] sm:aspect-[21/9] object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-1000" src={runde?.photoUrl ?? ''} />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end p-6 md:p-12">
                 <div className="max-w-2xl">
-                  <p className="text-xl md:text-2xl font-bold text-white mb-2">Danach bleibt noch jemand sitzen.</p>
-                  <p className="text-white leading-relaxed">Nach dem Spielen reden wir noch eine Weile, im Sommer auch beim Grillen, im Advent bei Plätzchen. Mitbringen musst du nur Hallenschuhe und bequeme Sachen. Schläger und Bälle leihen wir dir.</p>
+                  <p className="text-xl md:text-2xl font-bold text-white mb-2">{runde?.ablauf.zitat}</p>
+                  <p className="text-white leading-relaxed">{runde?.ablauf.text}</p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <GalerieSnapshots
-          title="Ping und Pong"
-          main={{ alt: '', src: bild('tischtennis-baelle') }}
-          topRight1={{ alt: '', src: bild('tischtennis-hand') }}
-          topRight2={{ alt: '', src: bild('tischtennis-ball') }}
-          bottom={{ alt: '', src: bild('tischtennis-platte') }}
-        />
+        {fotos.length >= 4 && <GalerieSnapshots title="Ping und Pong" main={fotos[0]} topRight1={fotos[1]} topRight2={fotos[2]} bottom={fotos[3]} />}
 
-        <TrainerCta
-          imageSrc={bild('halle')}
-          headline="Fünf Platten warten."
-          subline="Und auf wen?"
-          body="Auf Kinder und Jugendliche. Wir möchten wieder eine Jugendgruppe aufbauen und suchen dafür jemanden, der sie ein- bis zweimal pro Woche trainiert. Eine Lizenz brauchst du nicht, die Ausbildung unterstützen wir, eine Vergütung gibt es auch."
+        {abteilung.mitmachen.titel && <TrainerCta
+          imageSrc={abteilung.textFotoUrl ?? ''}
+          headline={aufruf}
+          subline={frage}
+          body={abteilung.mitmachen.text ?? ''}
           cta={{ label: 'Erzähl mir mehr', href: mailHref('Tischtennis: Jugendtraining', 'tischtennis') }}
-        />
+        />}
 
       </main>
 

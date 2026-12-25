@@ -1,17 +1,15 @@
-import { bild } from '@/lib/seite'
+import type { TeamProfile } from '@/lib/api'
 import type { ErgebnisZeile, SpielZeile } from '@/lib/spiele'
 import { getWinner } from './SpieltagsZentraleHorizontal'
 
 interface ZweiteSectionProps {
-  teamName?: string
-  liga: string
+  mannschaft: TeamProfile
   ergebnisse: ErgebnisZeile[]
   naechsteSpiele: SpielZeile[]
 }
 
 export default function ZweiteSection({
-  teamName = '2. Mannschaft',
-  liga,
+  mannschaft,
   ergebnisse,
   naechsteSpiele,
 }: ZweiteSectionProps) {
@@ -21,27 +19,25 @@ export default function ZweiteSection({
 
         {/* 2. Mannschaft */}
         <div className="lg:col-span-8">
-          <span className="text-primary font-headline font-bold text-lg">{liga}</span>
-          <h2 className="text-5xl font-headline font-black tracking-tighter text-primary mt-2 mb-6">DIE ZWEITE</h2>
+          <span className="text-primary font-headline font-bold text-lg">{mannschaft.badge ?? mannschaft.liga}</span>
+          <h2 className="text-5xl font-headline font-black tracking-tighter text-primary mt-2 mb-6 uppercase">{mannschaft.beschreibungTitel ?? mannschaft.name}</h2>
           <div className="relative w-full aspect-video rounded-3xl overflow-hidden shadow-xl mb-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="w-full h-full object-cover"
-              alt=""
-              src={bild('fussball-freistoss')}
+              alt={mannschaft.photoAlt ?? ''}
+              src={mannschaft.photoUrl ?? ''}
             />
             {/* from-primary/40 → rgba fix per CLAUDE.md */}
             <div className="absolute inset-0 bg-gradient-to-r from-[rgba(5,40,86,0.4)] to-transparent"></div>
           </div>
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="p-8 bg-surface-container rounded-2xl">
-              <h4 className="font-headline font-bold text-primary text-xl mb-4">Spielpraxis statt Ersatzbank</h4>
-              <p className="text-on-surface-variant">Hier sammeln junge Spieler Minuten im Herrenfußball, und erfahrene geben weiter, was sie können. Trainiert wird zusammen mit der Ersten.</p>
-            </div>
-            <div className="p-8 bg-surface-container rounded-2xl">
-              <h4 className="font-headline font-bold text-primary text-xl mb-4">Neu im Ort?</h4>
-              <p className="text-on-surface-variant">In der Zweiten bist du schnell dabei. Komm dienstags oder donnerstags zum Training, danach kennst du mindestens zwanzig Leute.</p>
-            </div>
+            {mannschaft.schwerpunkte.map(s => (
+              <div key={s.titel} className="p-8 bg-surface-container rounded-2xl">
+                <h4 className="font-headline font-bold text-primary text-xl mb-4">{s.titel}</h4>
+                <p className="text-on-surface-variant">{s.text}</p>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -53,7 +49,7 @@ export default function ZweiteSection({
               Spieltag
             </h3>
             <p className="text-xs font-bold text-secondary-container bg-primary inline-block px-2 py-0.5 rounded-full mb-5 ml-8 tracking-wide">
-              SG Hünstetten · {teamName}
+              SG Hünstetten · {mannschaft.name}
             </p>
 
             <div className="mb-6">

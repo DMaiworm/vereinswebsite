@@ -4,31 +4,21 @@ import SponsorBand from '@/components/shared/layout/SponsorBand'
 import AktuellesSection from '@/components/home/AktuellesSection'
 import GalerieGrid from '@/components/shared/sections/GalerieGrid'
 import Knopf from '@/components/shared/Knopf'
+import { abteilungMetadata } from '@/components/shared/AbteilungsSeite'
 import TeamIntro1 from '@/components/shared/team/TeamIntro1'
-import TeamIntro2 from '@/components/shared/team/TeamIntro2'
+import TeamIntro from '@/components/shared/team/TeamIntro'
 import { fetchAbteilung, fetchClubConfig, fetchPublicNews, fetchSponsors } from '@/lib/api'
-import type { Trainer } from '@/lib/api'
+import type { AbteilungProfile, Mannschaft, Trainer } from '@/lib/api'
 import { mailHref, probetrainingHref } from '@/lib/kontakt'
-import { mitPortrait, person } from '@/lib/personen'
-import { bild, seitenMetadata } from '@/lib/seite'
-import { slotsVon, zeitText } from '@/lib/termine'
+import { trainerVon } from '@/lib/personen'
+import { zeitenVon } from '@/lib/termine'
+import { ueberschriftTeile } from '@/lib/ueberschrift'
 
 const ABTEILUNG = 'badminton'
 const ERWACHSENE = 'badminton-erwachsene'
 const JUGEND = 'badminton-jugend'
 
-/** Gelten, solange im KlubHaus keine Trainingszeiten stehen. */
-const ZEIT_ERWACHSENE = ['Montags, 20:00 bis 21:30 Uhr']
-const ZEIT_JUGEND = ['Dienstags, 17:00 bis 18:20 Uhr', 'Samstags, 11:15 bis 13:15 Uhr']
-
-const NORMAN = person('Norman Eby', 'Norman hat in der Bundesliga gespielt und besitzt die C-Trainerlizenz. Montags spielt er mit, und wer fragt, bekommt Tipps zu Schlag, Laufweg und Taktik.')
-const HEIKE = person('Heike Schönharting', 'Ehemalige Nationalspielerin, dreifache Deutsche Meisterin im Einzel, A-Trainerlizenz.')
-const KARSTEN = person('Karsten Kever', 'Dienstags wird gespielt: Karsten bringt ins Match, was am Samstag geübt wurde.')
-
-export const metadata = seitenMetadata({
-  titel: 'Badminton', text: 'Schneller als dein Reflex. Hobbyrunde am Montagabend und Jugendtraining ab der 5. Klasse in Görsroth.',
-  bild: 'badminton-spiel', pfad: '/badminton/',
-})
+export const generateMetadata = () => abteilungMetadata(ABTEILUNG)
 
 export default async function BadmintonPage() {
   const [config, abteilung, sponsors, news] = await Promise.all([
@@ -36,35 +26,30 @@ export default async function BadmintonPage() {
   ])
   const erwachsene = abteilung.mannschaften.find(m => m.slug === ERWACHSENE)
   const jugend = abteilung.mannschaften.find(m => m.slug === JUGEND)
-  const zeiten = (m: typeof erwachsene, ersatz: string[]) => {
-    const slots = slotsVon(m)
-    return slots.length ? slots.map(t => zeitText(t.wochentag, t.startTime, t.endTime)) : ersatz
-  }
-  const zeitErwachsene = zeiten(erwachsene, ZEIT_ERWACHSENE)
-  const zeitJugend = zeiten(jugend, ZEIT_JUGEND)
-  const trainerJugend = jugend?.trainer.length ? jugend.trainer.map(mitPortrait) : [HEIKE, KARSTEN]
+  const zeitErwachsene = zeitenVon(erwachsene)
+  const zeitJugend = zeitenVon(jugend)
+  const probetraining = { label: abteilung.heroCta.primaer ?? 'Probetraining', href: probetrainingHref('Badminton', 'badminton') }
 
   return (
     <>
       <BadmintonNav logoUrl={config.logoWebUrl ?? config.logoUrl} clubName={config.name} />
       <main>
-        <Hero zeitErwachsene={zeitErwachsene} zeitJugend={zeitJugend} />
+        <Hero abteilung={abteilung} zeitErwachsene={zeitErwachsene} zeitJugend={zeitJugend} />
         <AktuellesSection news={news.data} />
         <div id="erwachsene" className="scroll-mt-20">
-          <ErwachseneSection leitung={NORMAN} zeiten={zeitErwachsene} />
+          {erwachsene && <ErwachseneSection gruppe={erwachsene} leitung={trainerVon(ERWACHSENE, erwachsene.trainer)} zeiten={zeitErwachsene} />}
         </div>
         <GalerieGrid
           sectionNum="Galerie"
           title={<>Aus der <span className="text-outline-navy">Halle</span></>}
           background="bg-chalk"
-          staticMain={{ src: bild('badminton-spiel') }}
-          staticSecondary={{ src: bild('badminton-kanu'), caption: 'Kanutour auf der Lahn, Sommer 2023' }}
-          einladung={{ text: 'Schläger in die Hand?', cta: { label: 'Probetraining', href: probetrainingHref('Badminton', 'badminton') } }}
+          galerie={erwachsene?.galerie}
+          einladung={{ text: 'Schläger in die Hand?', cta: probetraining }}
         />
         <div id="jugend" className="scroll-mt-20">
-          <JugendSection trainers={trainerJugend} zeiten={zeitJugend} />
+          {jugend && <JugendSection gruppe={jugend} trainers={trainerVon(JUGEND, jugend.trainer)} zeiten={zeitJugend} />}
         </div>
-        <EngagementSection />
+        {abteilung.mitmachen.titel && <EngagementSection titel={abteilung.mitmachen.titel} text={abteilung.mitmachen.text} foto={abteilung.textFotoUrl} />}
         <SponsorBand sponsors={sponsors} />
       </main>
       <SiteFooter logoUrl={config.logoWebUrl ?? config.logoUrl} departmentLabel="Badminton" />
@@ -74,16 +59,17 @@ export default async function BadmintonPage() {
 
 /* ─── Hero ─────────────────────────────────────────────────────────────────── */
 
-function Hero({ zeitErwachsene, zeitJugend }: { zeitErwachsene: string[]; zeitJugend: string[] }) {
+function Hero({ abteilung, zeitErwachsene, zeitJugend }: { abteilung: AbteilungProfile; zeitErwachsene: string[]; zeitJugend: string[] }) {
+  const [titel, betont] = ueberschriftTeile(abteilung.tagline ?? abteilung.name, 3)
   return (
     <header className="relative flex flex-col justify-end overflow-hidden bg-navy noise" style={{ height: '65vh', maxHeight: '760px', minHeight: '560px' }}>
 
       <div className="absolute inset-0 z-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          alt=""
+          alt={abteilung.heroImageAlt ?? ''}
           className="w-full h-full object-cover object-center"
-          src={bild('badminton-spiel')}
+          src={abteilung.heroImageUrl ?? ''}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/20 to-transparent" />
@@ -102,13 +88,13 @@ function Hero({ zeitErwachsene, zeitJugend }: { zeitErwachsene: string[]; zeitJu
         <div className="anim-up mb-6">
           <span className="inline-flex items-center gap-2 border border-gold/40 text-gold label-cap px-3 py-1.5 rounded-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-gold inline-block" />
-            Mehrzweckhalle Görsroth
+            {abteilung.badge}
           </span>
         </div>
 
         <h1 className="anim-up-2 display-giant text-chalk mb-8" style={{ fontSize: 'clamp(2.25rem, 6vw, 5rem)' }}>
-          Schneller<br />
-          <span className="text-gold">als dein Reflex.</span>
+          {titel}<br />
+          <span className="text-gold">{betont}</span>
         </h1>
 
         <div className="anim-up-3 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 divide-x divide-white/15 mt-2">
@@ -122,7 +108,7 @@ function Hero({ zeitErwachsene, zeitJugend }: { zeitErwachsene: string[]; zeitJu
           </div>
           <div className="py-5 md:pl-6 col-span-2 md:col-span-1 flex items-center">
             <Knopf
-              cta={{ label: 'Probetraining', href: probetrainingHref('Badminton', 'badminton') }}
+              cta={{ label: abteilung.heroCta.primaer ?? 'Probetraining', href: probetrainingHref('Badminton', 'badminton') }}
               className="bg-gold text-navy font-display font-bold label-cap px-6 py-3 rounded-sm hover:bg-gold-dim active:scale-95 transition-all w-full md:w-auto"
             />
           </div>
@@ -134,7 +120,8 @@ function Hero({ zeitErwachsene, zeitJugend }: { zeitErwachsene: string[]; zeitJu
 
 /* ─── Erwachsene ────────────────────────────────────────────────────────────── */
 
-function ErwachseneSection({ leitung, zeiten }: { leitung: Trainer; zeiten: string[] }) {
+function ErwachseneSection({ gruppe, leitung, zeiten }: { gruppe: Mannschaft; leitung: Trainer[]; zeiten: string[] }) {
+  const [titel, betont] = ueberschriftTeile(gruppe.beschreibungTitel ?? gruppe.name)
   return (
     <section className="bg-navy noise relative overflow-hidden">
       <div className="absolute top-0 left-0 pointer-events-none overflow-hidden w-full" style={{ zIndex: 0 }}>
@@ -149,28 +136,28 @@ function ErwachseneSection({ leitung, zeiten }: { leitung: Trainer; zeiten: stri
       <div className="max-w-screen-xl mx-auto px-6 md:px-10 py-16 relative" style={{ zIndex: 2 }}>
         <div className="flex items-end justify-between mb-6 gap-6 flex-wrap">
           <div>
-            <p className="sec-num text-chalk/80 mb-3">Erwachsene</p>
+            <p className="sec-num text-chalk/80 mb-3">{gruppe.badge}</p>
             <h2 className="display-giant text-chalk" style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}>
-              Montagabend. <span className="text-gold">Halle voll.</span>
+              {titel} <span className="text-gold">{betont}</span>
             </h2>
-            <p className="text-chalk/80 mt-4 max-w-2xl leading-relaxed">Frauen und Männer, gemischte Doppel, Hobbyniveau. Niemand schreibt eine Tabelle, trotzdem will jeder den letzten Ball haben.</p>
+            <p className="text-chalk/80 mt-4 max-w-2xl leading-relaxed">{gruppe.kurztext}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <TeamIntro1
-            trainers={[leitung]}
+            trainers={leitung.slice(0, 1)}
             theme="dark"
             rolePrimary="Abteilungsleiter"
           />
           <div className="img-zoom relative rounded-lg overflow-hidden" style={{ minHeight: 320 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" className="absolute inset-0 w-full h-full object-cover" src={bild('badminton-ruecken')} />
+            <img alt={gruppe.photoAlt ?? ''} className="absolute inset-0 w-full h-full object-cover" src={gruppe.photoUrl ?? ''} />
             <div className="absolute inset-0 bg-gradient-to-t from-navy/90 to-transparent flex flex-col justify-end p-8">
               <p className="label-cap text-gold mb-2">{zeiten.join(' · ')}</p>
-              <h4 className="font-display font-black text-chalk text-xl tracking-display mb-5">Turnschuhe an, Schläger mit, losspielen</h4>
+              <h4 className="font-display font-black text-chalk text-xl tracking-display mb-5">{gruppe.schluss.titel}</h4>
               <Knopf
-                cta={{ label: 'Ich will mitspielen', href: probetrainingHref('Badminton für Erwachsene', 'badminton') }}
+                cta={{ label: gruppe.heroCta.primaer ?? 'Ich will mitspielen', href: probetrainingHref('Badminton für Erwachsene', 'badminton') }}
                 className="self-start bg-gold text-navy label-cap px-6 py-2.5 rounded-sm hover:bg-gold-dim active:scale-95 transition-all"
               />
             </div>
@@ -183,24 +170,25 @@ function ErwachseneSection({ leitung, zeiten }: { leitung: Trainer; zeiten: stri
 
 /* ─── Jugend ────────────────────────────────────────────────────────────────── */
 
-function JugendSection({ trainers, zeiten }: { trainers: Trainer[]; zeiten: string[] }) {
+function JugendSection({ gruppe, trainers, zeiten }: { gruppe: Mannschaft; trainers: Trainer[]; zeiten: string[] }) {
+  const [titel, betont] = ueberschriftTeile(gruppe.beschreibungTitel ?? gruppe.name, 1)
   return (
     <section className="py-12 bg-mist">
       <div className="max-w-screen-xl mx-auto px-6 md:px-10">
 
         <div className="mb-6">
-          <p className="sec-num mb-3">Jugend ab der 5. Klasse</p>
+          <p className="sec-num mb-3">{gruppe.badge}</p>
           <div className="flex items-end gap-8 flex-wrap">
             <h2 className="display-giant text-navy" style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}>
-              Lernen von der <span className="text-gold" style={{ WebkitTextStroke: '1px #052856' }}>Meisterin</span>
+              {titel} <span className="text-gold" style={{ WebkitTextStroke: '1px #052856' }}>{betont}</span>
             </h2>
             <p className="text-ink-soft text-sm max-w-md leading-relaxed mb-2 font-body">
-              Samstags zeigt Heike Schönharting, wie es geht: Sie war dreimal Deutsche Meisterin im Einzel. Dienstags wird das Gelernte mit Karsten Kever ausgespielt.
+              {gruppe.kurztext}
             </p>
           </div>
         </div>
 
-        <TeamIntro2
+        <TeamIntro
           trainers={trainers}
           theme="light"
           rolePrimary="Jugendtraining"
@@ -209,13 +197,13 @@ function JugendSection({ trainers, zeiten }: { trainers: Trainer[]; zeiten: stri
 
         <div className="img-zoom relative rounded-lg overflow-hidden" style={{ height: 440 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt="" className="w-full h-full object-cover" src={bild('badminton-jugend-netz')} />
+          <img alt={gruppe.photoAlt ?? ''} className="w-full h-full object-cover" src={gruppe.photoUrl ?? ''} />
           <div className="absolute inset-0 bg-gradient-to-t from-navy/85 to-transparent flex flex-col justify-end p-10">
-            <h4 className="font-display font-black text-chalk text-3xl tracking-display mb-3">Zwei Felder, viele Bälle</h4>
-            <p className="text-chalk/90 max-w-xl mb-5 leading-relaxed">{zeiten.join(' und ')}. Die Gruppe ist gut gefüllt. Schreib uns vorher kurz, dann sagen wir dir, ob gerade ein Platz frei ist, oder setzen dich auf die Warteliste.</p>
+            <h4 className="font-display font-black text-chalk text-3xl tracking-display mb-3">{gruppe.schluss.titel}</h4>
+            <p className="text-chalk/90 max-w-xl mb-5 leading-relaxed">{zeiten.join(' und ')}. {gruppe.schluss.text}</p>
             <div className="flex items-center gap-4 flex-wrap">
               <Knopf
-                cta={{ label: 'Nach einem Platz fragen', href: probetrainingHref('Badminton für Jugendliche', 'badminton') }}
+                cta={{ label: gruppe.heroCta.primaer ?? 'Nach einem Platz fragen', href: probetrainingHref('Badminton für Jugendliche', 'badminton') }}
                 className="bg-gold text-navy label-cap px-6 py-2.5 rounded-sm hover:bg-gold-dim transition-all"
               />
             </div>
@@ -228,7 +216,8 @@ function JugendSection({ trainers, zeiten }: { trainers: Trainer[]; zeiten: stri
 
 /* ─── Engagement ────────────────────────────────────────────────────────────── */
 
-function EngagementSection() {
+function EngagementSection({ titel, text, foto }: { titel: string; text: string | null; foto: string | null }) {
+  const [eins, zwei] = ueberschriftTeile(titel)
   return (
     <section className="py-12 bg-chalk">
       <div className="max-w-screen-xl mx-auto px-6 md:px-10">
@@ -238,10 +227,10 @@ function EngagementSection() {
               <span className="label-cap text-ink-soft">Mitmachen</span>
             </div>
             <h2 className="font-display font-black uppercase text-navy mb-6" style={{ fontSize: 'clamp(22px, 3vw, 42px)' }}>
-              Zeig anderen,<br />wie es geht
+              {eins}<br />{zwei}
             </h2>
             <p className="text-ink-soft text-sm leading-relaxed max-w-md mb-8">
-              Mehr Trainer, mehr Plätze: So einfach ist die Rechnung in der Jugend. Du spielst selbst und kannst gut mit Kindern? Eine Lizenz brauchst du zum Start nicht, die Ausbildung unterstützen wir.
+              {text}
             </p>
             <div className="flex flex-wrap gap-3">
               <Knopf
@@ -253,7 +242,7 @@ function EngagementSection() {
           <div className="img-zoom rounded-lg overflow-hidden" style={{ aspectRatio: '16/9' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="" className="w-full h-full object-cover"
-              src={bild('badminton-gruppe')}
+              src={foto ?? ''}
             />
           </div>
         </div>
